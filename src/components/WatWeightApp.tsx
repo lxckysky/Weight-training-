@@ -11,6 +11,7 @@ import {
   Layers,
   Pencil,
   Plus,
+  RefreshCw,
   Timer,
   Trash2,
   UserCheck,
@@ -235,20 +236,33 @@ export function WatWeightApp() {
     };
   }, [hydrated, syncFromAccount]);
 
-  // Refresh from cloud when returning to app/tab (throttled 10s)
+  // Refresh from cloud when returning to app/tab (iOS Home Screen PWA & bfcache safe)
   useEffect(() => {
     if (!hydrated || !authUser) return;
-    const onFocus = () => {
+    const onResume = () => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return;
+      }
       const now = Date.now();
-      if (now - lastCloudRefreshRef.current < 10_000) return;
+      if (now - lastCloudRefreshRef.current < 3_000) return;
       lastCloudRefreshRef.current = now;
       syncFromAccount(authUser, true);
     };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
+    const onPageShow = (ev: PageTransitionEvent) => {
+      if (ev.persisted) {
+        syncFromAccount(authUser, true);
+      }
+    };
+    window.addEventListener("focus", onResume);
+    window.addEventListener("pageshow", onPageShow);
+    document.addEventListener("visibilitychange", onResume);
     return () => {
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
+      window.removeEventListener("focus", onResume);
+      window.removeEventListener("pageshow", onPageShow);
+      document.removeEventListener("visibilitychange", onResume);
     };
   }, [hydrated, authUser, syncFromAccount]);
 
@@ -1085,6 +1099,33 @@ export function WatWeightApp() {
     }
   };
 
+  const handleHardRefresh = async () => {
+    if (programSyncTimerRef.current) {
+      clearTimeout(programSyncTimerRef.current);
+      programSyncTimerRef.current = null;
+      const user = authUserRef.current;
+      const supabase = getSupabaseBrowserClient();
+      if (user && supabase) {
+        const snap = stateRef.current;
+        const activeProg =
+          snap.savedPrograms.find((p) => p.id === snap.programId) || {
+            id: snap.programId,
+            name: snap.programName,
+            subtitle: snap.programSubtitle,
+            activeDayId: snap.activeDayId,
+            days: snap.days,
+            updatedAt: new Date().toISOString(),
+          };
+        try {
+          await upsertProgramCloud(supabase, user.id, activeProg);
+        } catch {
+          // Safe fallback: local state is already saved in localStorage
+        }
+      }
+    }
+    window.location.reload();
+  };
+
   const accountLabel = authUser
     ? state.profile.displayName || authUser.email?.split("@")[0] || "บัญชีของฉัน"
     : "เข้าสู่ระบบ";
@@ -1109,6 +1150,19 @@ export function WatWeightApp() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleHardRefresh}
+              className="tap-btn inline-flex w-10 items-center justify-center rounded-xl border border-paper-lineStrong bg-paper-card text-ink-secondary hover:border-court hover:text-court"
+              aria-label="รีเฟรชหน้าเว็บและซิงก์ข้อมูลล่าสุด"
+              title="รีเฟรชหน้าจอ"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${cloudSyncing ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+
             <button
               type="button"
               onClick={() => setTimerBarVisible((v) => !v)}
