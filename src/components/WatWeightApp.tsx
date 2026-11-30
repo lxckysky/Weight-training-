@@ -904,7 +904,7 @@ export function WatWeightApp() {
             syncMeta: { ...currentState.syncMeta, sessionToken: undefined },
           },
           expectedUpdatedAt: currentState.syncMeta.lastSyncedAt,
-          forceOverwrite,
+          forceOverwrite: forceOverwrite ?? !createOnly,
         }),
       });
       const data = (await res.json()) as {
@@ -974,7 +974,7 @@ export function WatWeightApp() {
     if (modMs > syncMs + 500) return;
 
     const now = Date.now();
-    if (now - lastAutoPullRef.current < 15_000) return;
+    if (now - lastAutoPullRef.current < 3_000) return;
     lastAutoPullRef.current = now;
 
     syncInFlightRef.current = true;
@@ -1102,7 +1102,7 @@ export function WatWeightApp() {
               syncMeta: { ...snap.syncMeta, sessionToken: undefined },
             },
             expectedUpdatedAt: snap.syncMeta.lastSyncedAt,
-            forceOverwrite: false,
+            forceOverwrite: true,
           }),
         });
         const data = (await res.json()) as {
@@ -1114,12 +1114,6 @@ export function WatWeightApp() {
           hasPin?: boolean;
           sessionToken?: string;
         };
-
-        if (res.status === 409 && data.code === "CONFLICT") {
-          setSyncStatus("conflict");
-          showToast("พบข้อมูลใหม่กว่าบนคลาวด์ กดที่ช่องซิงก์เพื่อเลือก");
-          return;
-        }
 
         if (res.ok && data.ok) {
           const syncedAt = data.updatedAt || new Date().toISOString();
@@ -1158,7 +1152,7 @@ export function WatWeightApp() {
       }
     };
 
-    const timer = setTimeout(pushNow, 3000);
+    const timer = setTimeout(pushNow, 1200);
     window.addEventListener("online", pushNow);
     return () => {
       clearTimeout(timer);
