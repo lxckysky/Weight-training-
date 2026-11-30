@@ -51,6 +51,9 @@ function translateAuthError(message: string): string {
   if (lower.includes("email not confirmed")) {
     return "กรุณายืนยันอีเมลในกล่องจดหมายก่อนเข้าสู่ระบบ (หรือปิด Confirm Email ใน Supabase)";
   }
+  if (lower.includes("provider is not enabled")) {
+    return "ยังไม่ได้เปิดใช้งาน Google Login ใน Supabase (ตั้งค่าได้ที่ Authentication → Providers → Google)";
+  }
   return message;
 }
 
@@ -168,6 +171,32 @@ export function AccountModal({
         }
       }
     } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setAuthError("ยังไม่ได้ตั้งค่า Supabase บนระบบ");
+      return;
+    }
+    setAuthError(null);
+    setAuthNotice(null);
+    setAuthBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (error) {
+        setAuthError(translateAuthError(error.message));
+        setAuthBusy(false);
+      }
+    } catch {
+      setAuthError("ไม่สามารถเปิดหน้าเข้าสู่ระบบด้วย Google ได้");
       setAuthBusy(false);
     }
   };
@@ -417,6 +446,42 @@ export function AccountModal({
             ) : (
               /* Sign In / Sign Up Form */
               <div className="space-y-3.5">
+                {/* Primary One-Tap Google OAuth */}
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleGoogleSignIn}
+                  className="tap-btn flex w-full items-center justify-center gap-2.5 rounded-xl border border-paper-lineStrong bg-paper-card px-4 text-sm font-extrabold text-ink-primary shadow-2xs hover:border-court disabled:opacity-50"
+                >
+                  <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                    />
+                  </svg>
+                  <span>ดำเนินการต่อด้วย Google</span>
+                </button>
+
+                <div className="relative flex items-center py-0.5">
+                  <div className="flex-grow border-t border-paper-line" />
+                  <span className="mx-3 shrink-0 text-[11px] font-bold text-ink-muted">
+                    หรือใช้อีเมล / รหัสผ่าน
+                  </span>
+                  <div className="flex-grow border-t border-paper-line" />
+                </div>
+
                 <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-paper-bg p-1 border border-paper-line">
                   <button
                     type="button"

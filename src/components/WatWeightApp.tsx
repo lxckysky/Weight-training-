@@ -185,6 +185,15 @@ export function WatWeightApp() {
           user.id,
           stateRef.current
         );
+        const googleName = String(
+          user.user_metadata?.full_name || user.user_metadata?.name || ""
+        ).trim();
+        if (!merged.profile.displayName && googleName) {
+          merged.profile = { ...merged.profile, displayName: googleName };
+          upsertProfileCloud(supabase, user.id, merged.profile, merged.programId).catch(
+            () => {}
+          );
+        }
         setState(merged);
         if (!silent) {
           showToast("ซิงก์ข้อมูลบัญชีล่าสุดเรียบร้อย");
