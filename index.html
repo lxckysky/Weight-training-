@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HoopsLift • บาส &amp; เวทเทรนนิ่ง (178/60)</title>
+
+  <!-- iPhone Safari / Add to Home Screen Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HoopsLift" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F6F5F0" />
+
+  <!-- Inline SVG App Icon & Dynamic Manifest -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23161615'/%3E%3Ccircle cx='50' cy='50' r='33' fill='none' stroke='%23D94E1F' stroke-width='6'/%3E%3Cpath d='M17 50h66M50 17v66M25 26c11 10 11 38 0 48M75 26c-11 10-11 38 0 48' stroke='%23D94E1F' stroke-width='4.5' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23161615'/%3E%3Ccircle cx='90' cy='90' r='60' fill='none' stroke='%23D94E1F' stroke-width='10'/%3E%3Cpath d='M30 90h120M90 30v120M44 48c20 18 20 66 0 84M136 48c-20 18-20 66 0 84' stroke='%23D94E1F' stroke-width='8' fill='none'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" />
+
+  <!-- Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            paper: {
+              bg: '#F6F5F0',
+              card: '#FFFFFF',
+              subtle: '#EFECE4',
+              line: '#E3E1D8',
+              lineStrong: '#CFCBC0',
+            },
+            ink: {
+              primary: '#161615',
+              secondary: '#62605A',
+              muted: '#8B8880',
+            },
+            court: {
+              DEFAULT: '#D94E1F',
+              hover: '#BD4117',
+              soft: '#FDECE6',
+            },
+            gymtag: {
+              bg: '#EBF1F6',
+              text: '#1E496B',
+              border: '#C9D9E6',
+            },
+            hometag: {
+              bg: '#E8F3EC',
+              text: '#1D5C38',
+              border: '#C4E0CF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    html, body {
+      background-color: #F6F5F0;
+      color: #141413;
+      font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .tap-btn {
+      min-height: 44px;
+      transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tap-compact {
+      min-height: 44px;
+      transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .tap-compact:active {
+      transform: scale(0.97);
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus */
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      font-size: 16px;
+    }
+
+    .safe-header {
+      padding-top: calc(10px + var(--safe-top));
+      padding-right: var(--safe-right);
+      padding-left: var(--safe-left);
+    }
+
+    .safe-main {
+      padding-bottom: calc(124px + var(--safe-bottom));
+      padding-right: calc(16px + var(--safe-right));
+      padding-left: calc(16px + var(--safe-left));
+    }
+
+    .safe-main-no-timer {
+      padding-bottom: calc(40px + var(--safe-bottom));
+      padding-right: calc(16px + var(--safe-right));
+      padding-left: calc(16px + var(--safe-left));
+    }
+
+    .safe-dock {
+      padding-bottom: calc(10px + var(--safe-bottom));
+      padding-right: calc(16px + var(--safe-right));
+      padding-left: calc(16px + var(--safe-left));
+    }
+
+    .safe-modal {
+      padding-bottom: calc(22px + var(--safe-bottom));
+      padding-right: calc(20px + var(--safe-right));
+      padding-left: calc(20px + var(--safe-left));
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-paper-bg text-ink-primary antialiased">
+
+  <!-- Top Editorial Header with iPhone Safe Area -->
+  <header class="safe-header sticky top-0 z-30 border-b border-paper-line bg-paper-bg/95 backdrop-blur-md">
+    <div class="mx-auto max-w-2xl px-4 pb-3">
+      <!-- Title Row -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-primary text-paper-card">
+            <svg class="h-5 w-5 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5"></circle>
+              <path d="M2.5 12h19"></path>
+              <path d="M12 2.5v19"></path>
+              <path d="M5 5.2c3.2 2.6 3.2 11 0 13.6"></path>
+              <path d="M19 5.2c-3.2 2.6-3.2 11 0 13.6"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 id="program-name-heading" class="truncate text-base font-extrabold tracking-tight text-ink-primary sm:text-lg">
+                HoopsLift 4-Day
+              </h1>
+              <span class="shrink-0 rounded-md bg-paper-subtle px-2 py-0.5 text-[11px] font-bold text-ink-secondary tabular-nums">
+                178cm · 60kg
+              </span>
+            </div>
+            <p id="status-line" class="truncate text-xs text-ink-secondary">
+              Lean Bulk · แรงระเบิดบาส · เน้นหลังบน &amp; Core
+            </p>
+          </div>
+        </div>
+
+        <!-- Program Switcher, Timer Toggle & Utility Button -->
+        <div class="flex items-center gap-1.5 shrink-0">
+
+          <button
+            id="header-timer-btn"
+            type="button"
+            onclick="toggleTimerBar()"
+            class="tap-compact inline-flex items-center gap-1.5 rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-xs font-bold text-ink-primary hover:border-court"
+          >
+            <svg class="h-4 w-4 text-court" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8"></circle>
+              <path d="M12 9v4l2.5 2.5"></path>
+              <path d="M9.5 2h5"></path>
+            </svg>
+            <span id="header-timer-text" class="tabular-nums">พัก</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openUtilitySheet()"
+            class="tap-compact inline-flex w-11 items-center justify-center rounded-xl border border-paper-lineStrong bg-paper-card text-ink-primary hover:border-ink-primary"
+            aria-label="สำรองข้อมูลและตั้งค่า"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="1.5"></circle>
+              <circle cx="12" cy="12" r="1.5"></circle>
+              <circle cx="12" cy="19" r="1.5"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Top-Level Mode Switcher: GYM vs HOME -->
+      <div class="mt-3 flex items-center gap-1.5">
+        <div class="hidden">
+          <button
+            id="mode-btn-gym"
+            type="button"
+            onclick="setWorkoutMode('gym')"
+            class="tap-compact flex items-center justify-center gap-2 rounded-lg px-3 text-xs font-extrabold transition sm:text-sm"
+          >
+            <span class="h-2 w-2 rounded-full bg-gymtag-text"></span>
+            <span>GYM · เข้าฟิตเนส</span>
+          </button>
+          <button
+            id="mode-btn-home"
+            type="button"
+            onclick="setWorkoutMode('home')"
+            class="tap-compact flex items-center justify-center gap-2 rounded-lg px-3 text-xs font-extrabold transition sm:text-sm"
+          >
+            <span class="h-2 w-2 rounded-full bg-hometag-text"></span>
+            <span>HOME · เล่นที่บ้าน</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="openHistorySheet()" class="tap-compact flex-1 rounded-xl bg-ink-primary px-3 text-xs font-extrabold text-paper-card hover:bg-court">ประวัติ &amp; สถิติ</button>
+        <button
+          id="view-mode-toggle-btn"
+          type="button"
+          onclick="toggleProgramSetupScreen()"
+          class="tap-compact shrink-0 rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-xs font-extrabold text-ink-primary hover:border-court"
+        >
+          เปลี่ยน/สร้างโปรแกรม
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- First-Screen Program Setup / Recommended Templates / Build Own Program -->
+  <section id="program-setup-screen" class="safe-main mx-auto max-w-2xl space-y-4 pt-4">
+    <div class="rounded-2xl border border-paper-line bg-paper-card p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="rounded-md bg-court-soft px-2 py-0.5 text-[11px] font-extrabold text-court">START HERE</span>
+          <h2 class="mt-1.5 text-lg font-extrabold tracking-tight text-ink-primary">เลือกโปรแกรม หรือ สร้างตารางของตัวเอง</h2>
+          <p class="mt-0.5 text-xs text-ink-secondary">
+            เริ่มจากโปรแกรมแนะนำที่จัดไว้ให้ หรือสร้างตารางใหม่เองทีละวันแล้วค่อยเพิ่มท่า
+          </p>
+        </div>
+      </div>
+
+      <!-- Create Custom Program Card -->
+      <form onsubmit="createCustomProgramFromSetup(event)" class="mt-4 rounded-2xl border border-paper-lineStrong bg-paper-bg p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-ink-primary">สร้างตารางโปรแกรมด้วยตัวเอง</span>
+          <span class="text-[11px] font-bold text-court">CUSTOM BUILDER</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div>
+            <label for="custom-prog-name" class="mb-1 block text-xs font-bold text-ink-secondary">ชื่อโปรแกรม *</label>
+            <input
+              id="custom-prog-name"
+              type="text"
+              required
+              placeholder="เช่น ตารางบาสของฉัน หรือ 4-Day Hypertrophy"
+              class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-sm font-semibold text-ink-primary focus:border-court focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="custom-prog-days" class="mb-1 block text-xs font-bold text-ink-secondary">จำนวนวันต่อรอบ</label>
+            <select
+              id="custom-prog-days"
+              class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-sm font-semibold text-ink-primary focus:border-court focus:outline-none"
+            >
+              <option value="1">1 วัน</option>
+              <option value="2">2 วัน</option>
+              <option value="3">3 วัน</option>
+              <option value="4" selected>4 วัน</option>
+              <option value="5">5 วัน</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="tap-btn w-full rounded-xl bg-court px-4 text-xs font-extrabold text-white hover:bg-court-hover"
+        >
+          + สร้างโปรแกรมใหม่และไปจัดท่าทีละวัน
+        </button>
+      </form>
+    </div>
+
+    <!-- Recommended Programs Section -->
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-ink-secondary">โปรแกรมแนะนำ (เลือกใช้ได้ทันที)</h3>
+        <span class="text-[11px] font-bold text-ink-muted">แตะเพื่อเลือกและเปิดตาราง</span>
+      </div>
+      <div id="setup-recommended-list" class="space-y-2.5">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Scrollable Content -->
+  <main id="main-content" class="safe-main hidden mx-auto max-w-2xl space-y-4 pt-4">
+    <!-- Body Weight & Weekly Schedule Card -->
+    <section class="rounded-2xl border border-paper-line bg-paper-card p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-ink-secondary">น้ำหนักตัว</span>
+          <span id="current-weight-pill" class="rounded-md bg-paper-subtle px-2 py-0.5 text-xs font-extrabold text-ink-primary tabular-nums">60.0 kg</span>
+          <span id="weight-delta-pill" class="rounded-md bg-paper-subtle px-2 py-0.5 text-[11px] font-bold text-ink-secondary tabular-nums">+0.0 kg</span>
+        </div>
+        <button
+          type="button"
+          onclick="toggleWeightDrawer()"
+          class="tap-compact shrink-0 rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-xs font-extrabold text-ink-primary hover:border-court"
+        >
+          <span id="weight-drawer-btn-label">จดน้ำหนักตัว</span>
+        </button>
+      </div>
+
+      <div id="weight-drawer" class="hidden mt-3.5 border-t border-paper-line pt-3.5 space-y-3">
+        <!-- Quick Weight Log -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="quick-weight-input"
+            type="number"
+            inputmode="decimal"
+            step="0.1"
+            placeholder="น้ำหนักวันนี้ (kg)"
+            class="h-11 w-36 rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-bold text-ink-primary tabular-nums focus:border-court focus:outline-none"
+          />
+          <input
+            id="quick-weight-note"
+            type="text"
+            placeholder="โน้ตสั้นๆ เช่น หลังซ้อมบาส"
+            class="h-11 min-w-[140px] flex-1 rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:outline-none"
+          />
+          <button
+            type="button"
+            onclick="submitQuickWeight()"
+            class="tap-compact rounded-xl bg-court px-4 text-xs font-extrabold text-white hover:bg-court-hover"
+          >
+            บันทึก
+          </button>
+        </div>
+
+        <div id="quick-weight-chips" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="hidden">
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink-secondary">จดรายสัปดาห์</span>
+            <button
+              type="button"
+              onclick="addWeightWeek()"
+              class="text-xs font-extrabold text-court hover:underline"
+            >
+              + เพิ่มสัปดาห์
+            </button>
+          </div>
+          <div id="weekly-weights-list" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        </div>
+
+        <div class="hidden">
+          <label for="schedule-note-input" class="mb-1 block text-xs font-bold text-ink-secondary">
+            ตารางซ้อมบาส / วันพักในสัปดาห์
+          </label>
+          <input
+            id="schedule-note-input"
+            type="text"
+            oninput="updateScheduleNote(this.value)"
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:outline-none"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Day Tabs -->
+    <div class="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 no-scrollbar">
+      <div id="day-tabs-strip" class="flex items-center gap-2"></div>
+      <button type="button" onclick="openDayBuilderSheet('create')" class="tap-compact shrink-0 rounded-xl border border-dashed border-paper-lineStrong bg-paper-card px-3.5 text-xs font-extrabold text-court hover:border-court" aria-label="เพิ่มวัน">+ วัน</button>
+    </div>
+
+    <!-- Active Day & Mode Header Card -->
+    <section class="rounded-2xl border border-paper-line bg-paper-card p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="active-day-code" class="rounded-md bg-court-soft px-2 py-0.5 text-xs font-extrabold text-court">
+              DAY 1
+            </span>
+            <span id="active-mode-badge" class="rounded-md px-2 py-0.5 text-xs font-extrabold border">
+              GYM
+            </span>
+            <span id="day-progress-text" class="text-xs font-bold text-ink-secondary tabular-nums">
+              เช็กแล้ว 0/0 เซ็ต
+            </span>
+          </div>
+          <h2 id="active-day-title" class="mt-1 text-lg font-extrabold tracking-tight text-ink-primary">
+            Upper A
+          </h2>
+          <p id="active-day-focus" class="text-xs text-ink-secondary sm:text-sm">
+            เน้นดันหลัก + หลังกลาง/บน + ไหล่ + Core
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="openAddExerciseSheet()"
+            class="tap-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-court px-3.5 text-xs font-extrabold text-white shadow-xs hover:bg-court-hover sm:flex-initial"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>+ เพิ่มท่าในวันนี้</span>
+          </button>
+          <button type="button" onclick="finishSession()" class="tap-btn rounded-xl bg-ink-primary px-3.5 text-xs font-extrabold text-paper-card hover:bg-court">✓ จบเซสชัน</button>
+          <button
+            id="edit-routine-toggle-btn"
+            type="button"
+            onclick="toggleRoutineEditMode()"
+            class="tap-btn inline-flex items-center justify-center gap-1.5 rounded-xl border border-paper-lineStrong bg-paper-card px-3.5 text-xs font-extrabold text-ink-primary hover:border-ink-primary"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+            </svg>
+            <span id="edit-routine-label">แก้ไขตาราง</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Day Design Strip (visible when editing routine) -->
+      <div id="day-design-bar" class="hidden mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-paper-line pt-3">
+        <span class="text-xs font-bold text-ink-secondary">ออกแบบวันในโหมดนี้:</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openDayBuilderSheet('edit')" class="tap-compact rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-xs font-bold text-ink-primary hover:border-court">
+            แก้ชื่อ/โฟกัสวันนี้
+          </button>
+          <button type="button" onclick="openDayBuilderSheet('create')" class="tap-compact rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-xs font-bold text-ink-primary hover:border-court">
+            + เพิ่มวันใหม่
+          </button>
+          <button type="button" onclick="deleteActiveDay()" class="tap-compact rounded-xl border border-red-200 bg-red-50 px-3 text-xs font-bold text-red-700 hover:bg-red-100">
+            ลบวันนี้
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercise Cards Container -->
+    <section id="exercises-list" class="space-y-3">
+      <!-- Populated via JS -->
+    </section>
+
+  </main>
+
+  <!-- Compact Rest Timer Bar (Above iPhone Safe Area Bottom) -->
+  <div id="rest-timer-bar" class="safe-dock fixed inset-x-0 bottom-0 z-30 border-t border-paper-lineStrong bg-paper-card/95 backdrop-blur-md shadow-[0_-4px_16px_rgba(22,22,21,0.08)]">
+    <div class="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 pt-2.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="timer-clock" class="font-mono text-xl font-extrabold text-ink-primary tabular-nums">
+          01:30
+        </span>
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="selectTimerDuration(60)" class="timer-preset-btn rounded-lg border border-paper-line bg-paper-bg px-2 py-1 text-[11px] font-bold text-ink-secondary tabular-nums hover:border-court">60s</button>
+          <button type="button" onclick="selectTimerDuration(90)" class="timer-preset-btn rounded-lg border border-court bg-court-soft px-2 py-1 text-[11px] font-extrabold text-court tabular-nums">90s</button>
+          <button type="button" onclick="selectTimerDuration(120)" class="timer-preset-btn rounded-lg border border-paper-line bg-paper-bg px-2 py-1 text-[11px] font-bold text-ink-secondary tabular-nums hover:border-court">120s</button>
+          <input
+            id="timer-custom-sec"
+            type="number"
+            inputmode="numeric"
+            min="5"
+            max="600"
+            placeholder="วิ"
+            onchange="applyCustomTimerSec(this.value)"
+            class="h-7 w-12 rounded-lg border border-paper-lineStrong bg-paper-bg px-1.5 text-center text-xs font-extrabold text-ink-primary tabular-nums focus:border-court focus:outline-none"
+            aria-label="กำหนดเวลาพักเองเป็นวินาที"
+          />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="timer-toggle-btn"
+          type="button"
+          onclick="toggleTimerCountdown()"
+          class="tap-compact rounded-xl bg-court px-3.5 text-xs font-extrabold text-white hover:bg-court-hover"
+        >
+          เริ่ม
+        </button>
+        <button
+          type="button"
+          onclick="resetTimerCountdown()"
+          class="tap-compact rounded-xl border border-paper-lineStrong bg-paper-bg px-2.5 text-xs font-bold text-ink-secondary hover:text-ink-primary"
+        >
+          รีเซ็ต
+        </button>
+        <button
+          type="button"
+          onclick="toggleTimerBar()"
+          class="tap-compact rounded-xl px-2 text-xs font-bold text-ink-muted hover:text-ink-primary"
+          aria-label="ซ่อนแถบจับเวลา"
+        >
+          ซ่อน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="pointer-events-none fixed inset-x-0 bottom-28 z-50 flex justify-center px-4 opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toast-box" class="rounded-xl border border-ink-primary bg-ink-primary px-4 py-2 text-xs font-bold text-paper-card shadow-lg">
+      บันทึกแล้ว
+    </div>
+  </div>
+
+  <!-- Modal 1: Add / Pick / Edit Exercise -->
+  <div id="add-exercise-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-primary/45 backdrop-blur-[1px] sm:items-center sm:p-4">
+    <div class="safe-modal w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-paper-line bg-paper-card pt-5 shadow-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-paper-line pb-3">
+        <div>
+          <h3 id="add-sheet-title" class="text-base font-extrabold text-ink-primary">เพิ่มท่าในวันนี้</h3>
+          <p id="add-sheet-sub" class="text-xs text-ink-secondary">ค้นหา เลือกจำนวนเซ็ต/ครั้ง แล้วกดเพิ่มได้ทันที</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeAddExerciseSheet()"
+          class="tap-compact inline-flex w-11 items-center justify-center rounded-xl text-ink-secondary hover:bg-paper-subtle"
+          aria-label="ปิดหน้าต่าง"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tab Switcher inside Modal -->
+      <div class="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-paper-subtle p-1">
+        <button
+          id="sheet-tab-preset"
+          type="button"
+          onclick="switchAddSheetTab('preset')"
+          class="tap-compact rounded-lg bg-paper-card text-xs font-extrabold text-ink-primary shadow-2xs"
+        >
+          คลังท่า (ค้นหา/เลือก)
+        </button>
+        <button
+          id="sheet-tab-custom"
+          type="button"
+          onclick="switchAddSheetTab('custom')"
+          class="tap-compact rounded-lg text-xs font-bold text-ink-secondary"
+        >
+          พิมพ์เพิ่ม / แก้ไขท่า
+        </button>
+      </div>
+
+      <!-- Preset Library Panel -->
+      <div id="sheet-panel-preset" class="mt-3.5 space-y-3">
+        <!-- Search Input -->
+        <div>
+          <input
+            id="preset-search-input"
+            type="text"
+            oninput="renderPresetLibrary()"
+            placeholder="ค้นหาชื่อท่า เช่น Row, Squat, Plank, Box Jump, Dip..."
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3.5 text-sm font-medium text-ink-primary placeholder:text-ink-muted focus:border-court focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div id="preset-filter-row" class="flex flex-wrap gap-1.5"></div>
+        <div id="preset-equip-row" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Quick Sets & Reps/Time Selector before Adding -->
+        <div class="rounded-xl border border-paper-line bg-paper-bg p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-ink-primary">ตั้งค่าก่อนกดเพิ่ม</span>
+            <span id="quick-add-preview" class="text-xs font-extrabold text-court tabular-nums">8-10 x 3</span>
+          </div>
+
+          <div>
+            <div class="mb-1 text-[11px] font-bold text-ink-secondary">จำนวนเซ็ต</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="selectQuickSets(2)" data-qsets="2" class="qsets-btn rounded-lg border border-paper-lineStrong bg-paper-card py-1.5 text-xs font-extrabold text-ink-primary tabular-nums">2 เซ็ต</button>
+              <button type="button" onclick="selectQuickSets(3)" data-qsets="3" class="qsets-btn rounded-lg border border-court bg-court-soft py-1.5 text-xs font-extrabold text-court tabular-nums">3 เซ็ต</button>
+              <button type="button" onclick="selectQuickSets(4)" data-qsets="4" class="qsets-btn rounded-lg border border-paper-lineStrong bg-paper-card py-1.5 text-xs font-extrabold text-ink-primary tabular-nums">4 เซ็ต</button>
+              <button type="button" onclick="selectQuickSets(5)" data-qsets="5" class="qsets-btn rounded-lg border border-paper-lineStrong bg-paper-card py-1.5 text-xs font-extrabold text-ink-primary tabular-nums">5 เซ็ต</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="mb-1 text-[11px] font-bold text-ink-secondary">จำนวนครั้ง / เวลา</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="selectQuickReps('4-6')" data-qreps="4-6" class="qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary tabular-nums">4-6</button>
+              <button type="button" onclick="selectQuickReps('6-8')" data-qreps="6-8" class="qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary tabular-nums">6-8</button>
+              <button type="button" onclick="selectQuickReps('8-10')" data-qreps="8-10" class="qreps-btn shrink-0 rounded-lg border border-court bg-court-soft px-2.5 py-1.5 text-xs font-extrabold text-court tabular-nums">8-10</button>
+              <button type="button" onclick="selectQuickReps('10-12')" data-qreps="10-12" class="qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary tabular-nums">10-12</button>
+              <button type="button" onclick="selectQuickReps('12-15')" data-qreps="12-15" class="qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary tabular-nums">12-15</button>
+              <button type="button" onclick="selectQuickReps('ข้างละ 8-10')" data-qreps="ข้างละ 8-10" class="qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary">ข้างละ 8-10</button>
+              <button type="button" onclick="selectQuickReps('30-45วิ')" data-qreps="30-45วิ" class="qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary">30-45วิ</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="preset-library-list" class="space-y-2">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Custom / Edit Exercise Form Panel -->
+      <form id="custom-exercise-form" onsubmit="saveExerciseModal(event)" class="hidden mt-3.5 space-y-3">
+        <input type="hidden" id="edit-ex-id" />
+
+        <div>
+          <label for="ex-name-input" class="mb-1 block text-xs font-bold text-ink-secondary">ชื่อท่า *</label>
+          <input
+            id="ex-name-input"
+            type="text"
+            required
+            placeholder="เช่น Incline Machine Press หรือ Copenhagen Plank"
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary placeholder:text-ink-muted focus:border-court focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="ex-cat-select" class="mb-1 block text-xs font-bold text-ink-secondary">หมวดท่า</label>
+            <select
+              id="ex-cat-select"
+              class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary focus:border-court focus:outline-none"
+            >
+              <option value="GYM">Gym (ยิม / อุปกรณ์)</option>
+              <option value="HOME">Home / Bodyweight</option>
+              <option value="CORE">Core (แกนกลาง / ท้อง)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ex-sets-select" class="mb-1 block text-xs font-bold text-ink-secondary">จำนวนเซ็ต</label>
+            <select
+              id="ex-sets-select"
+              class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary focus:border-court focus:outline-none"
+            >
+              <option value="2">2 เซ็ต</option>
+              <option value="3" selected>3 เซ็ต</option>
+              <option value="4">4 เซ็ต</option>
+              <option value="5">5 เซ็ต</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="ex-target-input" class="mb-1 block text-xs font-bold text-ink-secondary">ครั้ง / เวลา</label>
+            <input
+              id="ex-target-input"
+              type="text"
+              placeholder="8-10 หรือ 30-45s"
+              class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:outline-none"
+            />
+          </div>
+          <div>
+            <label for="ex-latest-input" class="mb-1 block text-xs font-bold text-ink-secondary">สถิติล่าสุด (ถ้ามี)</label>
+            <input
+              id="ex-latest-input"
+              type="text"
+              placeholder="เช่น 25 kg x 10 หรือ BW x 15"
+              class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="ex-note-input" class="mb-1 block text-xs font-bold text-ink-secondary">หมายเหตุ / โฟกัส</label>
+          <input
+            id="ex-note-input"
+            type="text"
+            placeholder="เช่น ดึงบีบสะบัก / พัก 90 วิ"
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:outline-none"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeAddExerciseSheet()"
+            class="tap-btn rounded-xl border border-paper-lineStrong bg-paper-bg px-4 text-xs font-bold text-ink-secondary"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="submit"
+            class="tap-btn rounded-xl bg-court px-5 text-xs font-extrabold text-white hover:bg-court-hover"
+          >
+            บันทึกท่านี้
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Backup / Import / Reset Mode -->
+  <div id="utility-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-primary/45 backdrop-blur-[1px] sm:items-center sm:p-4">
+    <div class="safe-modal w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-paper-line bg-paper-card pt-5 shadow-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-paper-line pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-ink-primary">จัดการข้อมูล &amp; สำรองไฟล์</h3>
+          <p class="text-xs text-ink-secondary">เก็บไว้ในเครื่องผ่าน localStorage • สำรอง/กู้คืนด้วย JSON ได้</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeUtilitySheet()"
+          class="tap-compact inline-flex w-11 items-center justify-center rounded-xl text-ink-secondary hover:bg-paper-subtle"
+          aria-label="ปิดหน้าต่าง"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportJsonFile()" class="tap-btn rounded-xl bg-ink-primary px-3 text-xs font-extrabold text-paper-card hover:bg-court">
+            ดาวน์โหลด JSON
+          </button>
+          <button type="button" onclick="copyJsonBackup()" class="tap-btn rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-xs font-bold text-ink-primary">
+            ก๊อป JSON ลงคลิปบอร์ด
+          </button>
+        </div>
+
+        <div class="rounded-xl border border-paper-line bg-paper-bg p-3 space-y-2.5">
+          <div class="text-xs font-extrabold text-ink-primary">นำเข้าไฟล์หรือวางโค้ด JSON</div>
+          <label class="tap-compact flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-paper-lineStrong bg-paper-card px-3 text-xs font-bold text-ink-primary hover:border-court">
+            <span>เลือกไฟล์ .json จากเครื่อง</span>
+            <input type="file" accept=".json,application/json" onchange="onJsonFileSelected(event)" class="hidden" />
+          </label>
+          <textarea
+            id="json-paste-area"
+            rows="4"
+            placeholder='วาง JSON ที่เพื่อนส่งมาหรือที่สำรองไว้ตรงนี้...'
+            class="w-full rounded-xl border border-paper-lineStrong bg-paper-card p-2.5 font-mono text-xs text-ink-primary focus:border-court focus:outline-none"
+          ></textarea>
+          <button type="button" onclick="onJsonPasteImport()" class="tap-btn w-full rounded-xl bg-court px-4 text-xs font-extrabold text-white hover:bg-court-hover">
+            นำเข้าจากข้อความ JSON
+          </button>
+        </div>
+
+        <div class="rounded-xl border border-red-200 bg-red-50/60 p-3">
+          <div class="text-xs font-extrabold text-red-800">รีเซ็ตโหมดปัจจุบัน</div>
+          <p id="reset-mode-desc" class="mt-0.5 text-xs text-red-700/90">
+            คืนค่าท่าในโหมดปัจจุบันกลับตามโปรแกรมที่เลือก
+          </p>
+          <div id="reset-action-slot" class="mt-2.5 flex flex-wrap items-center gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Recommended Programs & Custom Program Switcher -->
+  <div id="program-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-primary/45 backdrop-blur-[1px] sm:items-center sm:p-4">
+    <div class="safe-modal w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-paper-line bg-paper-card pt-5 shadow-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-paper-line pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-ink-primary">โปรแกรมแนะนำ &amp; จัดตารางเอง</h3>
+          <p class="text-xs text-ink-secondary">โหลดโปรแกรมสำเร็จรูป หรือเริ่มตารางเปล่าทีละวันและออกแบบเอง</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeProgramSheet()"
+          class="tap-compact inline-flex w-11 items-center justify-center rounded-xl text-ink-secondary hover:bg-paper-subtle"
+          aria-label="ปิดหน้าต่าง"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="recommended-programs-list" class="mt-4 space-y-2.5">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: History & Stats -->
+  <div id="history-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-primary/45 backdrop-blur-[1px] sm:items-center sm:p-4">
+    <div class="safe-modal w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-paper-line bg-paper-card pt-5 shadow-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-paper-line pb-3">
+        <h3 class="text-base font-extrabold text-ink-primary">ประวัติ &amp; สถิติ</h3>
+        <button type="button" onclick="closeHistorySheet()" class="tap-compact inline-flex w-11 items-center justify-center rounded-xl text-ink-secondary hover:bg-paper-subtle" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+      <div id="history-body" class="mt-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Create / Edit Custom Day -->
+  <div id="day-builder-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-ink-primary/45 backdrop-blur-[1px] sm:items-center sm:p-4">
+    <div class="safe-modal w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-paper-line bg-paper-card pt-5 shadow-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-paper-line pb-3">
+        <div>
+          <h3 id="day-builder-title" class="text-base font-extrabold text-ink-primary">สร้างวันใหม่</h3>
+          <p class="text-xs text-ink-secondary">ออกแบบชื่อวันและโฟกัสของตัวเอง แล้วกด + เพิ่มท่าในวันนี้</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeDayBuilderSheet()"
+          class="tap-compact inline-flex w-11 items-center justify-center rounded-xl text-ink-secondary hover:bg-paper-subtle"
+          aria-label="ปิดหน้าต่าง"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="day-builder-form" onsubmit="saveDayBuilder(event)" class="mt-4 space-y-3">
+        <input type="hidden" id="day-builder-mode" value="create" />
+        <div>
+          <label for="day-label-input" class="mb-1 block text-xs font-bold text-ink-secondary">ชื่อป้ายแท็บสั้นๆ *</label>
+          <input
+            id="day-label-input"
+            type="text"
+            required
+            placeholder="เช่น Day 5 · Core & Plyo หรือ Pull Day"
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary focus:border-court focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="day-title-input" class="mb-1 block text-xs font-bold text-ink-secondary">หัวข้อวันเต็ม *</label>
+          <input
+            id="day-title-input"
+            type="text"
+            required
+            placeholder="เช่น Lower C + Core Conditioning"
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary focus:border-court focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="day-focus-input" class="mb-1 block text-xs font-bold text-ink-secondary">โฟกัสของวันนี้</label>
+          <input
+            id="day-focus-input"
+            type="text"
+            placeholder="เช่น เน้นแกนกลางลำตัว เด้งเท้า และความทนทาน"
+            class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:outline-none"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeDayBuilderSheet()"
+            class="tap-btn rounded-xl border border-paper-lineStrong bg-paper-bg px-4 text-xs font-bold text-ink-secondary"
+          >
+            ยกเลิก
+          </button>
+          <button
+            type="submit"
+            class="tap-btn rounded-xl bg-court px-5 text-xs font-extrabold text-white hover:bg-court-hover"
+          >
+            บันทึกวัน
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hoopslift_editorial_v3';
+    const DEFAULT_SCHEDULE_TEXT = 'จ: Upper A / อ: Lower A+Plyo / พ: พักหรือซ้อมเบา / พฤ: Upper B / ศ: Lower B+Plyo / ส-อา: บาสหรือพัก';
+
+    // Comprehensive real-world catalog across Gym, Home / Bodyweight, and Core
+    const PRESET_EXERCISES = [
+      // GYM
+      { name: 'Barbell / Dumbbell Bench Press (อก)', env: 'GYM', tags: ['gym'], target: '8-10 x 3', setsCount: 3, lastStat: 'DB 25 / Bench 7.5 kg', note: 'ท่าดันอกหลัก คุมสะบักแนบเบาะ' },
+      { name: 'Incline Dumbbell Press (อกบน/ไหล่หน้า)', env: 'GYM', tags: ['gym'], target: '8-12 x 3', setsCount: 3, lastStat: '', note: 'ปรับเบาะ 15-30 องศา ผ่อนลงช้าๆ' },
+      { name: 'Cable Chest Fly / Pec Deck (อก)', env: 'GYM', tags: ['gym'], target: '12-15 x 2', setsCount: 2, lastStat: 'Chest Fly 32 kg', note: 'ยืดอกสุด บีบกล้ามเนื้ออกด้านหน้า' },
+      { name: 'Seated Cable Row (หลังกลาง)', env: 'GYM', tags: ['gym'], target: '8-10 x 3', setsCount: 3, lastStat: 'Cable 32 kg', note: 'ดึงเข้าช่วงเอว–สะดือ หลังตรง' },
+      { name: 'One-Arm Dumbbell Row (หลังกลาง)', env: 'GYM', tags: ['gym'], target: 'ข้างละ 8-10 x 3', setsCount: 3, lastStat: 'DB 30 kg', note: 'ดึงศอกไปทางสะโพก ไม่บิดลำตัว' },
+      { name: 'Chest-Supported Row (หลังบน/สะบัก)', env: 'GYM', tags: ['gym'], target: '10-12 x 3', setsCount: 3, lastStat: '', note: 'ล็อกอกกับเบาะ ดึงบีบสะบักเน้นหลังบน' },
+      { name: 'Cable High Row / Rear Delt Row (หลังบน/ไหล่หลัง)', env: 'GYM', tags: ['gym'], target: '12-15 x 3', setsCount: 3, lastStat: '', note: 'ดึงระดับอกบน กางศอกเล็กน้อย' },
+      { name: 'Lat Pulldown / Pull-up (ปีกหลัง)', env: 'GYM', tags: ['gym'], target: '8-12 x 3', setsCount: 3, lastStat: '36 kg', note: 'ดึงลงมาหาช่วงอกบน/คาง คุมจังหวะ' },
+      { name: 'Dumbbell Shoulder Press (ไหล่)', env: 'GYM', tags: ['gym'], target: '8-10 x 3', setsCount: 3, lastStat: 'DB 25 kg', note: 'ดันแนวตั้ง เกร็งท้องไม่แอ่นหลัง' },
+      { name: 'Dumbbell Lateral Raise (ไหล่ข้าง)', env: 'GYM', tags: ['gym'], target: '12-15 x 2', setsCount: 2, lastStat: '10 kg', note: 'ยกออกด้านข้างระดับไหล่ ฟอร์มนิ่ง' },
+      { name: 'Face Pull / Reverse Fly (ไหล่หลัง/ข้อไหล่)', env: 'GYM', tags: ['gym'], target: '12-15 x 3', setsCount: 3, lastStat: '14 kg', note: 'ดูแลหัวไหล่นักบาส ลดเสี่ยงบาดเจ็บ' },
+      { name: 'Barbell / Goblet Squat (ขาหลัก)', env: 'GYM', tags: ['gym'], target: '6-10 x 3', setsCount: 3, lastStat: '', note: 'สร้างแรงขาหลัก ลงลึกเท่าที่คุมหลังได้' },
+      { name: 'Romanian Deadlift / RDL (แฮมสตริง/สะโพก)', env: 'GYM', tags: ['gym'], target: '8-10 x 3', setsCount: 3, lastStat: '', note: 'ดันสะโพกไปด้านหลัง ยืดแฮมสตริง' },
+      { name: 'Leg Press / Leg Extension (หน้าขา)', env: 'GYM', tags: ['gym'], target: '10-15 x 2', setsCount: 2, lastStat: '', note: 'คุมจังหวะทั้งขาขึ้นและขาลง' },
+      { name: 'Seated / Lying Leg Curl (แฮมสตริง)', env: 'GYM', tags: ['gym'], target: '10-15 x 2', setsCount: 2, lastStat: '', note: 'เกร็งต้นขาด้านหลังให้สุดทุกครั้ง' },
+      { name: 'Standing / Seated Calf Raise (น่อง)', env: 'GYM', tags: ['gym'], target: '12-15 x 3', setsCount: 3, lastStat: '', note: 'ยืดส้นเท้าลงสุด เขย่งค้าง 1 วิ' },
+      { name: 'Biceps Curl (หน้าแขน)', env: 'GYM', tags: ['gym'], target: '10-12 x 2', setsCount: 2, lastStat: '15 kg', note: 'หนีบศอกข้างลำตัว ไม่งัดตัวช่วย' },
+      { name: 'Triceps Pushdown / Overhead Extension (หลังแขน)', env: 'GYM', tags: ['gym'], target: '10-12 x 2', setsCount: 2, lastStat: '', note: 'เหยียดศอกสุดแบบคุมน้ำหนัก' },
+
+      // HOME / BODYWEIGHT
+      { name: 'Push-up / Decline Push-up (อก/ไหล่หน้า)', env: 'HOME', tags: ['home'], target: '12-20 x 3', setsCount: 3, lastStat: 'BW x 15', note: 'ลำตัวตรง ผ่อนลงช้าๆ ดันขึ้นเต็มแรง' },
+      { name: 'Pike Push-up (ไหล่แนวตั้ง)', env: 'HOME', tags: ['home'], target: '8-12 x 3', setsCount: 3, lastStat: 'BW x 10', note: 'ยกสะโพกสูง ลดศีรษะลงระหว่างมือ' },
+      { name: 'Prone Y-T-W Raise (หลังบน/สะบัก)', env: 'HOME', tags: ['home'], target: '10-12 x 3', setsCount: 3, lastStat: 'BW x 10', note: 'นอนคว่ำยกแขนบีบสะบัก ค้าง 1 วิ' },
+      { name: 'Towel / Doorway Inverted Row (หลังกลาง/บน)', env: 'HOME', tags: ['home'], target: '10-12 x 3', setsCount: 3, lastStat: 'BW x 12', note: 'ดึงลำตัวขึ้น บีบสะบักเข้าหากัน' },
+      { name: 'Pogo Hops (ข้อเท้า/เอ็นร้อยหวาย)', env: 'HOME', tags: ['home'], target: '15-20 x 3', setsCount: 3, lastStat: 'BW x 15', note: 'เด้งข้อเท้าไวๆ แตะพื้นสั้นที่สุด' },
+      { name: 'Box Jumps / Broad Jumps (แรงระเบิด)', env: 'HOME', tags: ['home'], target: '4-5 x 3', setsCount: 3, lastStat: 'BW x 5', note: 'กระโดดเต็มแรง พัก 90-120 วิ' },
+      { name: 'Skater / Lateral Bound (เปลี่ยนทิศทาง/ทรงตัว)', env: 'HOME', tags: ['home'], target: 'ข้างละ 6-8 x 3', setsCount: 3, lastStat: 'BW x 6/ข้าง', note: 'พุ่งออกข้างแล้วหยุดนิ่งคุมสมดุล' },
+      { name: 'Bulgarian Split Squat (ขาข้างเดียว)', env: 'HOME', tags: ['home'], target: 'ข้างละ 8-10 x 3', setsCount: 3, lastStat: 'BW x 8/ข้าง', note: 'สำคัญมากต่อการเทกออฟขาเดียว' },
+      { name: 'Single-Leg Glute Bridge / Hip Thrust (สะโพก/แฮมสตริง)', env: 'HOME', tags: ['home'], target: 'ข้างละ 10-12 x 3', setsCount: 3, lastStat: 'BW x 12/ข้าง', note: 'บีบสะโพกสุดตอนยกขึ้น' },
+      { name: 'Single-Leg Calf Raise (น่องขาเดียว)', env: 'HOME', tags: ['home'], target: 'ข้างละ 12-15 x 3', setsCount: 3, lastStat: 'BW x 12/ข้าง', note: 'เสริมความแข็งแรงน่องและข้อเท้า' },
+      { name: 'Bench / Sofa Dip (หลังแขน)', env: 'HOME', tags: ['home'], target: '10-12 x 2', setsCount: 2, lastStat: 'BW x 10', note: 'ลงเท่าที่หัวไหล่สบาย ไม่ฝืนลึกเกิน' },
+
+      // CORE
+      { name: 'Plank / Forearm Plank (แกนกลาง)', env: 'HOME', tags: ['core', 'home'], target: '30-45วิ x 3', setsCount: 3, lastStat: '30-45 วิ', note: 'เกร็งหน้าท้องและก้น ไม่แอ่นหลังล่าง' },
+      { name: 'Hanging Leg Raise / Lying Leg Raise (หน้าท้องล่าง)', env: 'GYM', tags: ['core', 'gym'], target: '8-12 x 3', setsCount: 3, lastStat: '8-12 ครั้ง', note: 'ม้วนสะโพกขึ้นช้าๆ ไม่แกว่งตัว' },
+      { name: 'Ab Crunch / Cable Crunch (หน้าท้องบน)', env: 'GYM', tags: ['core', 'gym'], target: '15-20 x 3', setsCount: 3, lastStat: '15-20 ครั้ง', note: 'ม้วนซี่โครงเข้าหาสะโพก ไม่ดึงคอ' },
+      { name: 'Russian Twist (บิดลำตัว/เฉียง)', env: 'HOME', tags: ['core', 'home'], target: 'ข้างละ 10 x 2', setsCount: 2, lastStat: 'ข้างละ 10', note: 'บิดจากช่วงอกและซี่โครง คุมจังหวะ' },
+      { name: 'Bird Dog (แกนกลาง & ทรงตัว)', env: 'HOME', tags: ['core', 'home'], target: 'ข้างละ 10 x 2', setsCount: 2, lastStat: 'ข้างละ 10', note: 'เหยียดแขน-ขาตรงข้าม ค้าง 1-2 วิ' },
+      { name: 'Dead Bug (แกนกลาง & หลังล่าง)', env: 'HOME', tags: ['core', 'home'], target: 'ข้างละ 10 x 2', setsCount: 2, lastStat: '10/ข้าง', note: 'กดหลังล่างติดพื้นตลอดเวลา' },
+      { name: 'Side Plank (แกนกลางด้านข้าง)', env: 'HOME', tags: ['core', 'home'], target: 'ข้างละ 30วิ x 2', setsCount: 2, lastStat: '30 วิ/ข้าง', note: 'ดันสะโพกขึ้นตรง คุมแรงปะทะด้านข้าง' }
+    ];
+
+
+    /* Exercise library: muscle | equipment | name | secondary | tip */
+    var MUSCLES = { c: 'อก', b: 'หลัง', s: 'ไหล่', bi: 'ไบเซ็ป', tr: 'ไตรเซ็ป', q: 'หน้าขา', h: 'แฮมสตริง', g: 'ก้น', ca: 'น่อง', co: 'แกนกลาง', f: 'พลัยโอ/ทั้งตัว' };
+    var EQUIPS = { B: 'บาร์เบล', D: 'ดัมเบล', M: 'เครื่อง', C: 'เคเบิล', W: 'น้ำหนักตัว' };
+    var EXERCISE_LIB = `c|B|Barbell Bench Press|ไหล่หน้า, ไตรเซ็ป|ท่าหลักสร้างอก คุมสะบักแนบเบาะ
+c|B|Incline Barbell Press|อกบน, ไหล่หน้า|เบาะ 30°
+c|D|Dumbbell Bench Press|ไหล่หน้า, ไตรเซ็ป|ช่วงเคลื่อนไหวกว้างกว่าบาร์
+c|D|Incline Dumbbell Press|อกบน, ไหล่หน้า|เบาะ 15-30°
+c|M|Machine Chest Press|ไหล่หน้า, ไตรเซ็ป|ปลอดภัย เล่นจนเกือบล้มเหลวได้
+c|M|Smith Machine Bench Press|ไหล่หน้า, ไตรเซ็ป|
+c|M|Pec Deck / Machine Fly|-|แยกกล้ามอก บีบค้างที่สุด
+c|C|Cable Crossover|อกล่าง/กลาง|คงแรงตึงตลอดท่า
+c|D|Dumbbell Fly|ไหล่หน้า|ยืดอกสุด ข้อศอกงอเล็กน้อย
+c|W|Push-up|ไหล่หน้า, ไตรเซ็ป, แกนกลาง|เล่นได้ทุกที่
+c|W|Chest Dip|ไตรเซ็ป, ไหล่หน้า|โน้มตัวไปหน้าเพื่อเน้นอก
+b|B|Deadlift|หลังล่าง, ก้น, แฮมสตริง|ท่าหนักสุด ฟอร์มก่อนน้ำหนัก
+b|B|Barbell Row|หลังกลาง, ไบเซ็ป, หลังล่าง|หลังตรง ดึงเข้าหาสะโพก
+b|W|Pull-up / Chin-up|ไบเซ็ป, หลังกลาง|ท่าสร้างปีกหลังที่ดีที่สุด
+b|C|Lat Pulldown|ไบเซ็ป|ทางเลือกแทน Pull-up
+b|C|Seated Cable Row|หลังกลาง, ไบเซ็ป|บีบสะบักท้ายท่า
+b|D|One-Arm Dumbbell Row|ไบเซ็ป, ไหล่หลัง|ฝึกแยกข้าง แก้ซ้ายขวาไม่เท่ากัน
+b|B|T-Bar Row|หลังกลาง, ไหล่หลัง|
+b|M|Chest-Supported Row|หลังบน, ไหล่หลัง|ไม่โกงด้วยหลังล่าง
+b|M|Machine Row|หลังกลาง, ไบเซ็ป|
+b|C|Straight-Arm Pulldown|ปีกหลัง|แยกปีกหลัง ไม่ใช้แขน
+b|W|Back Extension|หลังล่าง, ก้น, แฮมสตริง|
+s|B|Overhead Press|ไตรเซ็ป, แกนกลาง|ยืนเกร็งแกนกลาง
+s|D|Dumbbell Shoulder Press|ไตรเซ็ป|
+s|M|Machine Shoulder Press|ไตรเซ็ป|
+s|D|Arnold Press|ไหล่หน้า/ข้าง|
+s|D|Dumbbell Lateral Raise|-|ไหล่ข้าง สร้างความกว้างของไหล่
+s|C|Cable Lateral Raise|-|แรงตึงสม่ำเสมอกว่าดัมเบล
+s|M|Reverse Pec Deck|หลังบน|ไหล่หลัง
+s|C|Face Pull|หลังบน, ไหล่หลัง|ถนอมข้อไหล่ ท่าสุขภาพไหล่
+s|B|Barbell Shrug|-|กล้ามเนื้อบ่า (Traps)
+s|D|Dumbbell Shrug|-|กล้ามเนื้อบ่า (Traps)
+bi|B|Barbell Curl|ปลายแขน|หนักได้มากสุดในหมวดไบเซ็ป
+bi|D|Dumbbell Curl|ปลายแขน|หมุนข้อมือขึ้น (supination)
+bi|D|Hammer Curl|ปลายแขน, brachialis|ช่วยเพิ่มความหนาแขน
+bi|D|Incline Dumbbell Curl|-|ยืดไบเซ็ปหัวยาว
+bi|M|Preacher Curl|brachialis|กัน swing
+bi|C|Cable Curl|-|
+tr|C|Triceps Pushdown|-|ท่าพื้นฐานหลังแขน
+tr|C|Overhead Triceps Extension|-|ยืดหัวยาว สร้างมวลหลังแขน
+tr|B|Skull Crusher|-|
+tr|B|Close-Grip Bench Press|อก, ไหล่หน้า|ท่าหนักสำหรับหลังแขน
+tr|W|Triceps Dip|อก, ไหล่หน้า|
+tr|W|Bench Dip|ไหล่หน้า|เล่นที่บ้านได้
+q|B|Barbell Back Squat|ก้น, แฮมสตริง, แกนกลาง|ราชาแห่งท่าขา
+q|B|Front Squat|แกนกลาง, หลังบน|เน้นหน้าขา
+q|D|Goblet Squat|ก้น, แกนกลาง|เหมาะมือใหม่
+q|M|Leg Press|ก้น, แฮมสตริง|หนักได้ ไม่โหลดหลัง
+q|M|Hack Squat|ก้น|เน้นหน้าขา
+q|M|Smith Machine Squat|ก้น|
+q|M|Leg Extension|-|แยกหน้าขา
+q|D|Bulgarian Split Squat|ก้น, ทรงตัว|ขาข้างเดียว
+q|D|Walking Lunge|ก้น, แฮมสตริง|
+h|B|Romanian Deadlift|ก้น, หลังล่าง|ยืดแฮมสตริง สะโพกถอยหลัง
+h|M|Lying Leg Curl|น่อง|แยกแฮมสตริง
+h|M|Seated Leg Curl|-|
+h|D|Dumbbell Romanian Deadlift|ก้น|
+h|W|Nordic Curl|น่อง|ลดเสี่ยงแฮมสตริงบาดเจ็บ
+h|B|Good Morning|หลังล่าง, ก้น|
+g|B|Barbell Hip Thrust|แฮมสตริง|ท่าสร้างก้นที่ดีที่สุด
+g|W|Glute Bridge|แฮมสตริง|เล่นที่บ้านได้
+g|D|Step-Up|หน้าขา|
+g|C|Cable Kickback|-|
+g|M|Hip Abduction Machine|-|ก้นข้าง
+ca|M|Standing Calf Raise|-|น่อง gastrocnemius
+ca|M|Seated Calf Raise|-|น่อง soleus
+ca|W|Single-Leg Calf Raise|-|ขาเดียว ที่บ้านได้
+ca|M|Leg Press Calf Raise|-|
+co|W|Plank|ไหล่, ก้น|ค้างท่า 30-60 วิ
+co|W|Hanging Leg Raise|งอสะโพก, ปลายแขน|หน้าท้องล่าง
+co|C|Cable Crunch|-|หน้าท้องบน ใส่น้ำหนักได้
+co|W|Ab Wheel Rollout|ไหล่, หลังล่าง|ท่ายาก
+co|W|Russian Twist|-|หน้าท้องเฉียง
+co|W|Dead Bug|หลังล่าง|ปลอดภัยต่อหลัง
+co|W|Side Plank|-|แกนกลางด้านข้าง
+co|C|Pallof Press|-|ต้านการบิดลำตัว
+co|W|Bird Dog|หลังล่าง, ก้น|
+f|W|Box Jump|ก้น, ขา|แรงระเบิดสำหรับบาส
+f|W|Broad Jump|ก้น, ขา|
+f|W|Pogo Hops|น่อง, ข้อเท้า|เสริมเอ็นร้อยหวาย
+f|W|Skater Bound|ก้น, ข้อเท้า|เปลี่ยนทิศทางด้านข้าง
+f|D|Kettlebell Swing|ก้น, แฮมสตริง, หลังล่าง|สะโพกดีด คาร์ดิโอ+แรงระเบิด
+f|D|Farmer's Carry|ปลายแขน, บ่า, แกนกลาง|เดินถือน้ำหนัก`.split('\n').map(function (ln) {
+      var p = ln.split('|');
+      return { name: p[2], muscle: p[0], mLabel: MUSCLES[p[0]], equip: p[1], eLabel: EQUIPS[p[1]], sec: p[3] === '-' ? '' : p[3], tip: p[4] || '',
+               env: p[1] === 'W' ? 'HOME' : 'GYM', setsCount: 3, lastStat: '' };
+    });
+    var activeEquip = 'all', swapExId = '';
+    function libMuscleOf(name) {
+      for (var i = 0; i < EXERCISE_LIB.length; i++) if (EXERCISE_LIB[i].name === name) return EXERCISE_LIB[i].muscle;
+      return '';
+    }
+
+    function cleanHistory(h) {
+      if (!Array.isArray(h)) return [];
+      return h.slice(-300).map(function (e) {
+        e = e || {};
+        return {
+          id: Number(e.id) || Date.now(),
+          date: isNaN(new Date(e.date).getTime()) ? new Date().toISOString() : String(e.date),
+          day: String(e.day || ''), program: String(e.program || ''),
+          volume: Number(e.volume) || 0,
+          items: (Array.isArray(e.items) ? e.items : []).map(function (it) {
+            it = it || {};
+            return { name: String(it.name || ''), weight: Number(it.weight) || 0, reps: Number(it.reps) || 0, sets: Number(it.sets) || 0, setsTotal: Number(it.setsTotal) || 0 };
+          })
+        };
+      });
+    }
+
+    function safeId(v, fb) {
+      var t = String(v === undefined || v === null ? '' : v).replace(/[^A-Za-z0-9_-]/g, '_');
+      return t || fb;
+    }
+
+    function makeDayExercises(list) {
+      return (list || []).map(function (item, idx) {
+        var count = Math.max(1, Math.min(8, Number(item.setsCount) || 3));
+        return {
+          id: safeId(item.id, 'ex-' + idx + '-' + Math.random().toString(36).slice(2, 7)),
+          name: item.name || '',
+          env: item.env === 'HOME' ? 'HOME' : 'GYM',
+          target: item.target || '8-10 x 3',
+          setsCount: count,
+          lastStat: item.lastStat || '',
+          weightVal: item.weightVal !== undefined ? String(item.weightVal) : '',
+          repsVal: item.repsVal !== undefined ? String(item.repsVal) : '',
+          note: item.note || '',
+          completedSets: Array.isArray(item.completedSets)
+            ? item.completedSets.slice(0, count).map(Boolean)
+            : Array(count).fill(false)
+        };
+      });
+    }
+
+    function buildPresetFromCatalog(name, setsCount, repsText, overrideEnv, overrideLastStat, overrideNote) {
+      var found = PRESET_EXERCISES.find(function (p) { return p.name === name; });
+      var env = overrideEnv || (found ? found.env : 'GYM');
+      var count = Number(setsCount) || (found ? found.setsCount : 3);
+      var reps = repsText || '8-10';
+      var target = reps.indexOf('x') !== -1 ? reps : (reps + ' x ' + count);
+      var lastStat = overrideLastStat !== undefined ? overrideLastStat : (found ? found.lastStat : '');
+      var note = overrideNote !== undefined ? overrideNote : (found ? found.note : '');
+      return {
+        name: name,
+        env: env,
+        target: target,
+        setsCount: count,
+        lastStat: lastStat,
+        weightVal: env === 'HOME' ? '0' : '',
+        repsVal: '',
+        note: note
+      };
+    }
+
+    // Recommended Program Templates
+    const PROGRAM_TEMPLATES = {
+      hoops_4day: {
+        id: 'hoops_4day',
+        name: 'HoopsLift 4-Day',
+        subtitle: '4-Day Upper/Lower + Plyo & Core • เน้นบาส & แรงระเบิด',
+        gym: [
+          {
+            id: 'upper_a',
+            code: 'DAY 1',
+            tabLabel: 'Upper A',
+            title: 'Upper A',
+            focus: 'เน้นดันหลัก + หลังกลาง/บน + ไหล่ + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Barbell / Dumbbell Bench Press (อก)', 3, '8-10', 'GYM', 'DB 25 / Bench 7.5 kg'),
+              buildPresetFromCatalog('Seated Cable Row (หลังกลาง)', 3, '8-10', 'GYM', 'Cable 32 / DB 30 kg'),
+              buildPresetFromCatalog('Chest-Supported Row (หลังบน/สะบัก)', 3, '10-12', 'GYM', ''),
+              buildPresetFromCatalog('Dumbbell Shoulder Press (ไหล่)', 3, '8-10', 'GYM', 'DB 25 kg'),
+              buildPresetFromCatalog('Dumbbell Lateral Raise (ไหล่ข้าง)', 2, '12-15', 'GYM', '10 kg'),
+              buildPresetFromCatalog('Face Pull / Reverse Fly (ไหล่หลัง/ข้อไหล่)', 3, '12-15', 'GYM', '14 kg'),
+              buildPresetFromCatalog('Hanging Leg Raise / Lying Leg Raise (หน้าท้องล่าง)', 2, '8-12', 'GYM', '8-12 ครั้ง'),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 2, '30-45วิ', 'HOME', '30-45 วิ')
+            ])
+          },
+          {
+            id: 'lower_a',
+            code: 'DAY 2',
+            tabLabel: 'Lower A + Plyo',
+            title: 'Lower A + Plyo',
+            focus: 'Plyometrics + ขาหลัก/ขาเดียว + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Pogo Hops (ข้อเท้า/เอ็นร้อยหวาย)', 2, '15', 'HOME', 'BW x 15'),
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'GYM', 'BW x 4-5'),
+              buildPresetFromCatalog('Barbell / Goblet Squat (ขาหลัก)', 3, '6-10', 'GYM', ''),
+              buildPresetFromCatalog('Bulgarian Split Squat (ขาข้างเดียว)', 3, 'ข้างละ 8', 'GYM', ''),
+              buildPresetFromCatalog('Standing / Seated Calf Raise (น่อง)', 3, '12-15', 'GYM', ''),
+              buildPresetFromCatalog('Russian Twist (บิดลำตัว/เฉียง)', 2, 'ข้างละ 10', 'HOME', 'ข้างละ 10'),
+              buildPresetFromCatalog('Bird Dog (แกนกลาง & ทรงตัว)', 2, 'ข้างละ 10', 'HOME', 'ข้างละ 10')
+            ])
+          },
+          {
+            id: 'upper_b',
+            code: 'DAY 3',
+            tabLabel: 'Upper B',
+            title: 'Upper B',
+            focus: 'ดึงปีกหลัง/หลังบน + ดันเสริม + แขน + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Lat Pulldown / Pull-up (ปีกหลัง)', 3, '8-12', 'GYM', '36 kg'),
+              buildPresetFromCatalog('Cable High Row / Rear Delt Row (หลังบน/ไหล่หลัง)', 3, '10-12', 'GYM', 'Cable 32 kg'),
+              buildPresetFromCatalog('Cable Chest Fly / Pec Deck (อก)', 3, '10-12', 'GYM', 'Chest Fly 32 kg'),
+              buildPresetFromCatalog('Dumbbell Lateral Raise (ไหล่ข้าง)', 2, '12-15', 'GYM', '10 kg'),
+              buildPresetFromCatalog('Biceps Curl (หน้าแขน)', 2, '10-12', 'GYM', '15 kg'),
+              buildPresetFromCatalog('Triceps Pushdown / Overhead Extension (หลังแขน)', 2, '10-12', 'GYM', ''),
+              buildPresetFromCatalog('Ab Crunch / Cable Crunch (หน้าท้องบน)', 2, '15-20', 'GYM', '15-20 ครั้ง'),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 2, '30-45วิ', 'HOME', '30-45 วิ')
+            ])
+          },
+          {
+            id: 'lower_b',
+            code: 'DAY 4',
+            tabLabel: 'Lower B + Plyo',
+            title: 'Lower B + Plyo',
+            focus: 'Plyometrics + แฮมสตริง/สะโพก/หน้าขา + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Skater / Lateral Bound (เปลี่ยนทิศทาง/ทรงตัว)', 2, '12-15', 'HOME', 'BW x 12-15'),
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'GYM', 'BW x 4-5'),
+              buildPresetFromCatalog('Romanian Deadlift / RDL (แฮมสตริง/สะโพก)', 3, 'ข้างละ 8-10', 'GYM', ''),
+              buildPresetFromCatalog('Leg Press / Leg Extension (หน้าขา)', 2, '12-15', 'GYM', ''),
+              buildPresetFromCatalog('Standing / Seated Calf Raise (น่อง)', 3, '12-15', 'GYM', ''),
+              buildPresetFromCatalog('Hanging Leg Raise / Lying Leg Raise (หน้าท้องล่าง)', 2, '8-12', 'GYM', '8-12 ครั้ง'),
+              buildPresetFromCatalog('Bird Dog (แกนกลาง & ทรงตัว)', 2, 'ข้างละ 10', 'HOME', 'ข้างละ 10')
+            ])
+          }
+        ],
+        home: [
+          {
+            id: 'upper_a',
+            code: 'DAY 1',
+            tabLabel: 'Upper A',
+            title: 'Upper A · Home',
+            focus: 'ดันบอดี้เวท + หลังบน/สะบัก + ไหล่ + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Push-up / Decline Push-up (อก/ไหล่หน้า)', 3, '12-15', 'HOME', 'BW x 15'),
+              buildPresetFromCatalog('Prone Y-T-W Raise (หลังบน/สะบัก)', 3, '10-12', 'HOME', 'BW x 10'),
+              buildPresetFromCatalog('Pike Push-up (ไหล่แนวตั้ง)', 3, '8-12', 'HOME', 'BW x 10'),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 2, '30-45วิ', 'HOME', '30-45 วิ')
+            ])
+          },
+          {
+            id: 'lower_a',
+            code: 'DAY 2',
+            tabLabel: 'Lower A + Plyo',
+            title: 'Lower A + Plyo · Home',
+            focus: 'กระโดดไว + ขาข้างเดียว + น่อง + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Pogo Hops (ข้อเท้า/เอ็นร้อยหวาย)', 3, '15', 'HOME', 'BW x 15'),
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'HOME', 'BW x 5'),
+              buildPresetFromCatalog('Bulgarian Split Squat (ขาข้างเดียว)', 3, 'ข้างละ 8-10', 'HOME', 'BW x 8/ข้าง'),
+              buildPresetFromCatalog('Single-Leg Calf Raise (น่องขาเดียว)', 3, 'ข้างละ 12-15', 'HOME', 'BW x 12/ข้าง'),
+              buildPresetFromCatalog('Side Plank (แกนกลางด้านข้าง)', 2, '30วิ', 'HOME', '30 วิ/ข้าง')
+            ])
+          },
+          {
+            id: 'upper_b',
+            code: 'DAY 3',
+            tabLabel: 'Upper B',
+            title: 'Upper B · Home',
+            focus: 'ดึงหลังบน/สะบัก + ดันเสริม + แขน + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Towel / Doorway Inverted Row (หลังกลาง/บน)', 3, '10-12', 'HOME', 'BW x 12'),
+              buildPresetFromCatalog('Push-up / Decline Push-up (อก/ไหล่หน้า)', 3, '12-15', 'HOME', 'BW x 12'),
+              buildPresetFromCatalog('Bench / Sofa Dip (หลังแขน)', 2, '10-12', 'HOME', 'BW x 10'),
+              buildPresetFromCatalog('Dead Bug (แกนกลาง & หลังล่าง)', 2, 'ข้างละ 10', 'HOME', '10/ข้าง')
+            ])
+          },
+          {
+            id: 'lower_b',
+            code: 'DAY 4',
+            tabLabel: 'Lower B + Plyo',
+            title: 'Lower B + Plyo · Home',
+            focus: 'เปลี่ยนทิศทาง + สะโพก/แฮมสตริง + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Skater / Lateral Bound (เปลี่ยนทิศทาง/ทรงตัว)', 3, 'ข้างละ 6-8', 'HOME', 'BW x 6/ข้าง'),
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'HOME', 'BW x 4'),
+              buildPresetFromCatalog('Single-Leg Glute Bridge / Hip Thrust (สะโพก/แฮมสตริง)', 3, 'ข้างละ 10-12', 'HOME', 'BW x 12/ข้าง'),
+              buildPresetFromCatalog('Bird Dog (แกนกลาง & ทรงตัว)', 2, 'ข้างละ 10', 'HOME', 'ข้างละ 10')
+            ])
+          }
+        ]
+      },
+
+      hybrid_3day: {
+        id: 'hybrid_3day',
+        name: 'Hybrid 3-Day',
+        subtitle: '3-Day Full Body • สลับยิม/บ้าน + Plyo & Core',
+        gym: [
+          {
+            id: 'fb_1',
+            code: 'DAY 1',
+            tabLabel: 'Full Body A',
+            title: 'Full Body A · Strength & Plyo',
+            focus: 'กระโดด + สควอท + ดัน/ดึง + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'GYM', ''),
+              buildPresetFromCatalog('Barbell / Goblet Squat (ขาหลัก)', 3, '6-10', 'GYM', ''),
+              buildPresetFromCatalog('Barbell / Dumbbell Bench Press (อก)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Seated Cable Row (หลังกลาง)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 3, '30-45วิ', 'HOME', '')
+            ])
+          },
+          {
+            id: 'fb_2',
+            code: 'DAY 2',
+            tabLabel: 'Full Body B',
+            title: 'Full Body B · Single-Leg & Pull',
+            focus: 'ขาเดียว + ดึงปีกหลัง/หลังบน + ไหล่ + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Pogo Hops (ข้อเท้า/เอ็นร้อยหวาย)', 3, '15', 'HOME', ''),
+              buildPresetFromCatalog('Bulgarian Split Squat (ขาข้างเดียว)', 3, 'ข้างละ 8-10', 'GYM', ''),
+              buildPresetFromCatalog('Lat Pulldown / Pull-up (ปีกหลัง)', 3, '8-12', 'GYM', ''),
+              buildPresetFromCatalog('Dumbbell Shoulder Press (ไหล่)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Hanging Leg Raise / Lying Leg Raise (หน้าท้องล่าง)', 3, '8-12', 'GYM', '')
+            ])
+          },
+          {
+            id: 'fb_3',
+            code: 'DAY 3',
+            tabLabel: 'Full Body C',
+            title: 'Full Body C · Posterior & Upper',
+            focus: 'แฮมสตริง/สะโพก + หลังบน + อกบน/แขน + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Skater / Lateral Bound (เปลี่ยนทิศทาง/ทรงตัว)', 3, 'ข้างละ 6-8', 'HOME', ''),
+              buildPresetFromCatalog('Romanian Deadlift / RDL (แฮมสตริง/สะโพก)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Chest-Supported Row (หลังบน/สะบัก)', 3, '10-12', 'GYM', ''),
+              buildPresetFromCatalog('Incline Dumbbell Press (อกบน/ไหล่หน้า)', 3, '10-12', 'GYM', ''),
+              buildPresetFromCatalog('Russian Twist (บิดลำตัว/เฉียง)', 2, 'ข้างละ 10', 'HOME', '')
+            ])
+          }
+        ],
+        home: [
+          {
+            id: 'fb_1',
+            code: 'DAY 1',
+            tabLabel: 'Full Body A',
+            title: 'Full Body A · Home',
+            focus: 'กระโดด + ขา + ดัน/ดึงบอดี้เวท + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Pogo Hops (ข้อเท้า/เอ็นร้อยหวาย)', 3, '15', 'HOME', ''),
+              buildPresetFromCatalog('Bulgarian Split Squat (ขาข้างเดียว)', 3, 'ข้างละ 8-10', 'HOME', ''),
+              buildPresetFromCatalog('Push-up / Decline Push-up (อก/ไหล่หน้า)', 3, '12-15', 'HOME', ''),
+              buildPresetFromCatalog('Prone Y-T-W Raise (หลังบน/สะบัก)', 3, '10-12', 'HOME', ''),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 3, '30-45วิ', 'HOME', '')
+            ])
+          },
+          {
+            id: 'fb_2',
+            code: 'DAY 2',
+            tabLabel: 'Full Body B',
+            title: 'Full Body B · Home',
+            focus: 'แรงระเบิด + สะโพก + ไหล่/ดึง + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'HOME', ''),
+              buildPresetFromCatalog('Single-Leg Glute Bridge / Hip Thrust (สะโพก/แฮมสตริง)', 3, 'ข้างละ 10-12', 'HOME', ''),
+              buildPresetFromCatalog('Pike Push-up (ไหล่แนวตั้ง)', 3, '8-12', 'HOME', ''),
+              buildPresetFromCatalog('Towel / Doorway Inverted Row (หลังกลาง/บน)', 3, '10-12', 'HOME', ''),
+              buildPresetFromCatalog('Dead Bug (แกนกลาง & หลังล่าง)', 2, 'ข้างละ 10', 'HOME', '')
+            ])
+          },
+          {
+            id: 'fb_3',
+            code: 'DAY 3',
+            tabLabel: 'Full Body C',
+            title: 'Full Body C · Home',
+            focus: 'เปลี่ยนทิศทาง + น่อง + แขน/อก + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Skater / Lateral Bound (เปลี่ยนทิศทาง/ทรงตัว)', 3, 'ข้างละ 6-8', 'HOME', ''),
+              buildPresetFromCatalog('Single-Leg Calf Raise (น่องขาเดียว)', 3, 'ข้างละ 12-15', 'HOME', ''),
+              buildPresetFromCatalog('Push-up / Decline Push-up (อก/ไหล่หน้า)', 3, '12-15', 'HOME', ''),
+              buildPresetFromCatalog('Bench / Sofa Dip (หลังแขน)', 2, '10-12', 'HOME', ''),
+              buildPresetFromCatalog('Side Plank (แกนกลางด้านข้าง)', 2, '30วิ', 'HOME', '')
+            ])
+          }
+        ]
+      },
+
+      ppl_core: {
+        id: 'ppl_core',
+        name: 'Push / Pull / Legs',
+        subtitle: '3-Day PPL + Core • โฟกัสกล้ามเนื้อชัดเจน',
+        gym: [
+          {
+            id: 'push_day',
+            code: 'DAY 1',
+            tabLabel: 'Push + Core',
+            title: 'Push + Core',
+            focus: 'อก + ไหล่ + หลังแขน + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Barbell / Dumbbell Bench Press (อก)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Dumbbell Shoulder Press (ไหล่)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Dumbbell Lateral Raise (ไหล่ข้าง)', 3, '12-15', 'GYM', ''),
+              buildPresetFromCatalog('Triceps Pushdown / Overhead Extension (หลังแขน)', 2, '10-12', 'GYM', ''),
+              buildPresetFromCatalog('Ab Crunch / Cable Crunch (หน้าท้องบน)', 2, '15-20', 'GYM', '')
+            ])
+          },
+          {
+            id: 'pull_day',
+            code: 'DAY 2',
+            tabLabel: 'Pull + Core',
+            title: 'Pull + Core',
+            focus: 'หลังกลาง/หลังบน/ปีกหลัง + ไหล่หลัง + หน้าแขน',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Lat Pulldown / Pull-up (ปีกหลัง)', 3, '8-12', 'GYM', ''),
+              buildPresetFromCatalog('Seated Cable Row (หลังกลาง)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Face Pull / Reverse Fly (ไหล่หลัง/ข้อไหล่)', 3, '12-15', 'GYM', ''),
+              buildPresetFromCatalog('Biceps Curl (หน้าแขน)', 2, '10-12', 'GYM', ''),
+              buildPresetFromCatalog('Hanging Leg Raise / Lying Leg Raise (หน้าท้องล่าง)', 2, '8-12', 'GYM', '')
+            ])
+          },
+          {
+            id: 'legs_day',
+            code: 'DAY 3',
+            tabLabel: 'Legs + Plyo',
+            title: 'Legs + Plyo',
+            focus: 'Plyo + ขาหลัก + แฮมสตริง + น่อง',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Box Jumps / Broad Jumps (แรงระเบิด)', 3, '4-5', 'GYM', ''),
+              buildPresetFromCatalog('Barbell / Goblet Squat (ขาหลัก)', 3, '6-10', 'GYM', ''),
+              buildPresetFromCatalog('Romanian Deadlift / RDL (แฮมสตริง/สะโพก)', 3, '8-10', 'GYM', ''),
+              buildPresetFromCatalog('Standing / Seated Calf Raise (น่อง)', 3, '12-15', 'GYM', ''),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 2, '30-45วิ', 'HOME', '')
+            ])
+          }
+        ],
+        home: [
+          {
+            id: 'push_day',
+            code: 'DAY 1',
+            tabLabel: 'Push + Core',
+            title: 'Push + Core · Home',
+            focus: 'วิดพื้น + ไหล่ + หลังแขน + Core',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Push-up / Decline Push-up (อก/ไหล่หน้า)', 3, '12-20', 'HOME', ''),
+              buildPresetFromCatalog('Pike Push-up (ไหล่แนวตั้ง)', 3, '8-12', 'HOME', ''),
+              buildPresetFromCatalog('Bench / Sofa Dip (หลังแขน)', 2, '10-12', 'HOME', ''),
+              buildPresetFromCatalog('Plank / Forearm Plank (แกนกลาง)', 2, '30-45วิ', 'HOME', '')
+            ])
+          },
+          {
+            id: 'pull_day',
+            code: 'DAY 2',
+            tabLabel: 'Pull + Core',
+            title: 'Pull + Core · Home',
+            focus: 'ดึงสะบัก/หลังบน + แกนกลาง',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Prone Y-T-W Raise (หลังบน/สะบัก)', 3, '10-12', 'HOME', ''),
+              buildPresetFromCatalog('Towel / Doorway Inverted Row (หลังกลาง/บน)', 3, '10-12', 'HOME', ''),
+              buildPresetFromCatalog('Bird Dog (แกนกลาง & ทรงตัว)', 2, 'ข้างละ 10', 'HOME', ''),
+              buildPresetFromCatalog('Dead Bug (แกนกลาง & หลังล่าง)', 2, 'ข้างละ 10', 'HOME', '')
+            ])
+          },
+          {
+            id: 'legs_day',
+            code: 'DAY 3',
+            tabLabel: 'Legs + Plyo',
+            title: 'Legs + Plyo · Home',
+            focus: 'Plyo + ขาเดียว + น่อง',
+            exercises: makeDayExercises([
+              buildPresetFromCatalog('Pogo Hops (ข้อเท้า/เอ็นร้อยหวาย)', 3, '15', 'HOME', ''),
+              buildPresetFromCatalog('Bulgarian Split Squat (ขาข้างเดียว)', 3, 'ข้างละ 8-10', 'HOME', ''),
+              buildPresetFromCatalog('Single-Leg Calf Raise (น่องขาเดียว)', 3, 'ข้างละ 12-15', 'HOME', ''),
+              buildPresetFromCatalog('Side Plank (แกนกลางด้านข้าง)', 2, '30วิ', 'HOME', '')
+            ])
+          }
+        ]
+      }
+    };
+
+    /* More recommended programs (built from EXERCISE_LIB) */
+    (function () {
+      function X(n, sets, reps) {
+        var f = EXERCISE_LIB.find(function (e) { return e.name === n; });
+        if (!f) return null;
+        return { name: f.name, env: f.env, target: reps + ' x ' + sets, setsCount: sets,
+                 note: f.mLabel + (f.sec ? ' · รอง: ' + f.sec : ''), weightVal: f.env === 'HOME' ? '0' : '' };
+      }
+      function D(label, title, focus, list) {
+        return { tabLabel: label, title: title, focus: focus, exercises: list.map(function (a) { return X(a[0], a[1], a[2]); }).filter(Boolean) };
+      }
+      function P(id, name, subtitle, days) {
+        days.forEach(function (d, i) { d.id = id + '_d' + (i + 1); d.code = 'DAY ' + (i + 1); });
+        PROGRAM_TEMPLATES[id] = { id: id, name: name, subtitle: subtitle, gym: days, home: days };
+      }
+
+      P('fullbody_3day', 'Full Body 3 วัน (มือใหม่)', 'ซ้อมทั้งตัวสัปดาห์ละ 3 วัน เรียนรู้ฟอร์มก่อน เหมาะคนเริ่มเล่นใหม่', [
+        D('Full A', 'Full Body A', 'ขา ดันอก ดึงหลัง แกนกลาง', [['Goblet Squat',3,'8-10'],['Dumbbell Bench Press',3,'8-10'],['Seated Cable Row',3,'10-12'],['Dumbbell Shoulder Press',2,'10-12'],['Plank',3,'30-45วิ']]),
+        D('Full B', 'Full Body B', 'ขา ดึงหลัง ดันอกบน แขน', [['Leg Press',3,'10-12'],['Lat Pulldown',3,'8-12'],['Incline Dumbbell Press',3,'10-12'],['Dumbbell Romanian Deadlift',3,'10-12'],['Dumbbell Curl',2,'10-12'],['Triceps Pushdown',2,'10-12']]),
+        D('Full C', 'Full Body C', 'ก้น ดันอก ดึงหลัง ไหล่ แกนกลาง', [['Barbell Hip Thrust',3,'8-12'],['Machine Chest Press',3,'10-12'],['One-Arm Dumbbell Row',3,'10-12'],['Dumbbell Lateral Raise',3,'12-15'],['Cable Crunch',3,'12-15']])
+      ]);
+
+      P('upper_lower_4day', 'Upper / Lower 4 วัน', 'บน-ล่างสลับกัน 4 วัน/สัปดาห์ สมดุลระหว่างความแข็งแรงและขนาดกล้าม', [
+        D('Upper A', 'Upper A (หนัก)', 'อก หลัง ไหล่ เน้นน้ำหนักมาก', [['Barbell Bench Press',4,'6-8'],['Barbell Row',4,'6-8'],['Overhead Press',3,'8-10'],['Lat Pulldown',3,'8-10'],['Barbell Curl',2,'10-12'],['Triceps Pushdown',2,'10-12']]),
+        D('Lower A', 'Lower A (หนัก)', 'หน้าขา แฮมสตริง น่อง แกนกลาง', [['Barbell Back Squat',4,'6-8'],['Romanian Deadlift',3,'8-10'],['Leg Press',3,'10-12'],['Lying Leg Curl',3,'10-12'],['Standing Calf Raise',4,'12-15'],['Hanging Leg Raise',3,'10-12']]),
+        D('Upper B', 'Upper B (ปริมาณ)', 'เน้นจำนวนเซ็ตและครั้งเยอะขึ้น', [['Incline Dumbbell Press',3,'8-12'],['Seated Cable Row',3,'10-12'],['Dumbbell Shoulder Press',3,'10-12'],['Pull-up / Chin-up',3,'6-10'],['Dumbbell Lateral Raise',3,'12-15'],['Hammer Curl',3,'10-12'],['Overhead Triceps Extension',3,'10-12']]),
+        D('Lower B', 'Lower B (ปริมาณ)', 'ก้น แฮมสตริง หน้าขา น่อง', [['Deadlift',3,'5'],['Hack Squat',3,'8-12'],['Bulgarian Split Squat',3,'8-10'],['Seated Leg Curl',3,'10-12'],['Barbell Hip Thrust',3,'8-12'],['Seated Calf Raise',4,'12-15']])
+      ]);
+
+      P('ppl_6day', 'Push / Pull / Legs 6 วัน', 'ซ้อมแต่ละส่วนสัปดาห์ละ 2 ครั้ง สำหรับคนที่มีเวลาและฟื้นตัวดี', [
+        D('Push A', 'Push A', 'อก ไหล่ ไตรเซ็ป', [['Barbell Bench Press',4,'6-8'],['Overhead Press',3,'8-10'],['Incline Dumbbell Press',3,'8-12'],['Dumbbell Lateral Raise',4,'12-15'],['Triceps Pushdown',3,'10-12'],['Overhead Triceps Extension',3,'10-12']]),
+        D('Pull A', 'Pull A', 'หลัง ไหล่หลัง ไบเซ็ป', [['Deadlift',3,'5'],['Pull-up / Chin-up',4,'6-10'],['Seated Cable Row',3,'8-12'],['Face Pull',3,'12-15'],['Barbell Curl',3,'8-12'],['Hammer Curl',3,'10-12']]),
+        D('Legs A', 'Legs A', 'หน้าขา แฮมสตริง น่อง', [['Barbell Back Squat',4,'6-8'],['Romanian Deadlift',3,'8-10'],['Leg Press',3,'10-12'],['Lying Leg Curl',3,'10-12'],['Standing Calf Raise',4,'12-15'],['Cable Crunch',3,'12-15']]),
+        D('Push B', 'Push B', 'ไหล่ อกบน ไตรเซ็ป', [['Dumbbell Shoulder Press',4,'8-10'],['Incline Barbell Press',3,'8-10'],['Pec Deck / Machine Fly',3,'12-15'],['Cable Lateral Raise',4,'12-15'],['Skull Crusher',3,'10-12'],['Triceps Dip',3,'8-12']]),
+        D('Pull B', 'Pull B', 'หลังหนา ไหล่หลัง ไบเซ็ป', [['Barbell Row',4,'6-10'],['Lat Pulldown',3,'10-12'],['One-Arm Dumbbell Row',3,'10-12'],['Reverse Pec Deck',3,'12-15'],['Incline Dumbbell Curl',3,'10-12'],['Cable Curl',3,'12-15']]),
+        D('Legs B', 'Legs B', 'ก้น หน้าขา แฮมสตริง น่อง', [['Front Squat',3,'6-8'],['Barbell Hip Thrust',3,'8-12'],['Hack Squat',3,'8-12'],['Seated Leg Curl',3,'10-12'],['Walking Lunge',3,'10-12'],['Seated Calf Raise',4,'12-15']])
+      ]);
+
+      P('bro_5day', 'Body Part Split 5 วัน', 'อก / หลัง / ไหล่ / แขน / ขา วันละส่วน เน้นปริมาณต่อกล้ามเนื้อ', [
+        D('อก', 'วันอก', 'อกทั้งบน กลาง ล่าง', [['Barbell Bench Press',4,'6-10'],['Incline Dumbbell Press',3,'8-12'],['Machine Chest Press',3,'10-12'],['Cable Crossover',3,'12-15'],['Chest Dip',3,'8-12']]),
+        D('หลัง', 'วันหลัง', 'ความหนาและความกว้างของหลัง', [['Deadlift',3,'5'],['Pull-up / Chin-up',4,'6-10'],['Barbell Row',3,'8-10'],['Seated Cable Row',3,'10-12'],['Straight-Arm Pulldown',3,'12-15']]),
+        D('ไหล่', 'วันไหล่', 'ไหล่ทั้งสามหัว และบ่า', [['Overhead Press',4,'6-10'],['Dumbbell Lateral Raise',4,'12-15'],['Reverse Pec Deck',3,'12-15'],['Face Pull',3,'12-15'],['Dumbbell Shrug',3,'10-12']]),
+        D('แขน', 'วันแขน', 'ไบเซ็ปและไตรเซ็ป', [['Barbell Curl',3,'8-12'],['Close-Grip Bench Press',3,'8-10'],['Hammer Curl',3,'10-12'],['Overhead Triceps Extension',3,'10-12'],['Preacher Curl',3,'10-12'],['Triceps Pushdown',3,'12-15']]),
+        D('ขา', 'วันขา', 'ขาทั้งหมดและน่อง', [['Barbell Back Squat',4,'6-10'],['Leg Press',3,'10-12'],['Romanian Deadlift',3,'8-10'],['Leg Extension',3,'12-15'],['Lying Leg Curl',3,'10-12'],['Standing Calf Raise',4,'12-15']])
+      ]);
+
+      P('strength_ab', 'Strength A/B (บาร์เบล)', 'สลับ A/B สัปดาห์ละ 3 วัน เน้นท่าหนัก 3 ท่า เพิ่มน้ำหนักทุกครั้ง', [
+        D('A', 'Workout A', 'Squat Bench Row', [['Barbell Back Squat',5,'5'],['Barbell Bench Press',5,'5'],['Barbell Row',5,'5']]),
+        D('B', 'Workout B', 'Squat Press Deadlift', [['Barbell Back Squat',5,'5'],['Overhead Press',5,'5'],['Deadlift',1,'5']])
+      ]);
+
+      P('glutes_legs_4day', 'ก้น & ขา เน้นพิเศษ (4 วัน)', 'สัปดาห์ละ 2 วันขา/ก้น และ 2 วันตัวบน เหมาะสาย glute focus', [
+        D('ก้น/แฮม', 'ก้น & แฮมสตริง', 'สะโพก ก้น หลังขา', [['Barbell Hip Thrust',4,'8-12'],['Romanian Deadlift',3,'8-10'],['Bulgarian Split Squat',3,'8-10'],['Seated Leg Curl',3,'10-12'],['Cable Kickback',3,'12-15'],['Hip Abduction Machine',3,'15']]),
+        D('บน 1', 'ตัวบน 1', 'ดัน ดึง ไหล่', [['Incline Dumbbell Press',3,'8-12'],['Lat Pulldown',3,'8-12'],['Dumbbell Shoulder Press',3,'10-12'],['Seated Cable Row',3,'10-12'],['Dumbbell Lateral Raise',3,'12-15'],['Triceps Pushdown',2,'12']]),
+        D('หน้าขา', 'หน้าขา & ก้น', 'ควอด ก้น น่อง', [['Barbell Back Squat',4,'6-10'],['Leg Press',3,'10-12'],['Walking Lunge',3,'10-12'],['Leg Extension',3,'12-15'],['Glute Bridge',3,'12-15'],['Standing Calf Raise',4,'12-15']]),
+        D('บน 2', 'ตัวบน 2 + แกนกลาง', 'ดัน ดึง แขน แกนกลาง', [['Machine Row',3,'10-12'],['Machine Chest Press',3,'10-12'],['Face Pull',3,'12-15'],['Hammer Curl',2,'10-12'],['Plank',3,'30-45วิ'],['Cable Crunch',3,'12-15']])
+      ]);
+    })();
+
+    function createGymDays() {
+      return PROGRAM_TEMPLATES.hoops_4day.gym.map(function (d) {
+        return {
+          id: d.id,
+          code: d.code,
+          tabLabel: d.tabLabel,
+          title: d.title,
+          focus: d.focus,
+          exercises: makeDayExercises(d.exercises)
+        };
+      });
+    }
+
+    function createHomeDays() {
+      return PROGRAM_TEMPLATES.hoops_4day.home.map(function (d) {
+        return {
+          id: d.id,
+          code: d.code,
+          tabLabel: d.tabLabel,
+          title: d.title,
+          focus: d.focus,
+          exercises: makeDayExercises(d.exercises)
+        };
+      });
+    }
+
+    function createDefaultState() {
+      return {
+        programId: 'hoops_4day',
+        programName: 'HoopsLift 4-Day',
+        showProgramSetup: true,
+        mode: 'gym',
+        activeDayId: 'upper_a',
+        editRoutineMode: false,
+        weightDrawerOpen: false,
+        baselineWeightKg: 60.0,
+        weeklyWeights: [
+          { label: 'สัปดาห์ 1', value: '' },
+          { label: 'สัปดาห์ 2', value: '' },
+          { label: 'สัปดาห์ 3', value: '' },
+          { label: 'สัปดาห์ 4', value: '' }
+        ],
+        quickWeights: [],
+        scheduleNote: DEFAULT_SCHEDULE_TEXT,
+        history: [],
+        workouts: {
+          gym: createGymDays(),
+          home: createHomeDays()
+        }
+      };
+    }
+
+    function sanitizeDays(rawDays, fallbackDays) {
+      if (!Array.isArray(rawDays) || rawDays.length === 0) return fallbackDays;
+      return rawDays.map(function (d, idx) {
+        var fb = fallbackDays[idx] || fallbackDays[0] || {
+          id: 'day_' + (idx + 1),
+          code: 'DAY ' + (idx + 1),
+          tabLabel: 'Day ' + (idx + 1),
+          title: 'Day ' + (idx + 1),
+          focus: '',
+          exercises: []
+        };
+        return {
+          id: d && d.id ? safeId(d.id, fb.id) : fb.id,
+          code: d && d.code ? String(d.code) : ('DAY ' + (idx + 1)),
+          tabLabel: d && d.tabLabel ? String(d.tabLabel) : fb.tabLabel,
+          title: d && d.title ? String(d.title) : fb.title,
+          focus: d && typeof d.focus === 'string' ? d.focus : fb.focus,
+          exercises: makeDayExercises(Array.isArray(d && d.exercises) ? d.exercises : [])
+        };
+      });
+    }
+
+    function loadState() {
+      var def = createDefaultState();
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return def;
+
+        return {
+          programId: typeof parsed.programId === 'string' ? parsed.programId : def.programId,
+          programName: typeof parsed.programName === 'string' && parsed.programName.trim() ? parsed.programName.trim() : def.programName,
+          showProgramSetup: parsed.showProgramSetup !== undefined ? Boolean(parsed.showProgramSetup) : false,
+          mode: 'gym',
+          activeDayId: typeof parsed.activeDayId === 'string' ? parsed.activeDayId : def.activeDayId,
+          editRoutineMode: Boolean(parsed.editRoutineMode),
+          weightDrawerOpen: Boolean(parsed.weightDrawerOpen),
+          baselineWeightKg: Number(parsed.baselineWeightKg) > 0 ? Number(parsed.baselineWeightKg) : 60.0,
+          weeklyWeights: Array.isArray(parsed.weeklyWeights) && parsed.weeklyWeights.length
+            ? parsed.weeklyWeights.map(function (w, i) {
+                return {
+                  label: w && w.label ? String(w.label) : ('สัปดาห์ ' + (i + 1)),
+                  value: w && w.value !== undefined && w.value !== null ? String(w.value) : ''
+                };
+              })
+            : def.weeklyWeights,
+          quickWeights: Array.isArray(parsed.quickWeights) ? parsed.quickWeights : [],
+          scheduleNote: typeof parsed.scheduleNote === 'string' ? parsed.scheduleNote : DEFAULT_SCHEDULE_TEXT,
+          history: cleanHistory(parsed.history),
+          workouts: {
+            gym: sanitizeDays(parsed.workouts && parsed.workouts.gym, def.workouts.gym),
+            home: sanitizeDays(parsed.workouts && parsed.workouts.home, def.workouts.home)
+          }
+        };
+      } catch (e) {
+        return def;
+      }
+    }
+
+    var state = loadState();
+
+    function persistState(msg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        var el = document.getElementById('status-line');
+        if (el && msg) {
+          var t = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          el.textContent = msg + ' · ' + t;
+        }
+      } catch (e) {
+        showToast('บันทึกไม่สำเร็จ พื้นที่เก็บข้อมูลเต็ม');
+      }
+    }
+
+    var toastTimer = null;
+    function showToast(text) {
+      var toast = document.getElementById('toast');
+      var box = document.getElementById('toast-box');
+      if (!toast || !box) return;
+      box.textContent = text;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 1900);
+    }
+
+    function esc(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getModeDays() {
+      return state.mode === 'home' ? state.workouts.home : state.workouts.gym;
+    }
+
+    function getCurrentDay() {
+      var days = getModeDays();
+      for (var i = 0; i < days.length; i++) {
+        if (days[i].id === state.activeDayId) return days[i];
+      }
+      state.activeDayId = days[0].id;
+      return days[0];
+    }
+
+    function toggleProgramSetupScreen() {
+      state.showProgramSetup = !state.showProgramSetup;
+      persistState(state.showProgramSetup ? 'หน้าเลือก/สร้างโปรแกรม' : 'หน้าตารางซ้อม');
+      renderSetupAndMainVisibility();
+    }
+
+    function enterWorkoutView() {
+      state.showProgramSetup = false;
+      persistState('เข้าสู่ตาราง ' + (state.programName || 'HoopsLift'));
+      renderSetupAndMainVisibility();
+      renderTabsAndExercises();
+    }
+
+    function renderSetupAndMainVisibility() {
+      var setupEl = document.getElementById('program-setup-screen');
+      var mainEl = document.getElementById('main-content');
+      var toggleBtn = document.getElementById('view-mode-toggle-btn');
+
+      var inSetup = Boolean(state.showProgramSetup);
+      if (setupEl) setupEl.classList.toggle('hidden', !inSetup);
+      if (mainEl) mainEl.classList.toggle('hidden', inSetup);
+      if (toggleBtn) {
+        toggleBtn.textContent = inSetup ? 'ไปหน้าซ้อม' : 'เปลี่ยน/สร้างโปรแกรม';
+      }
+      if (inSetup) {
+        renderSetupRecommendedCards();
+      }
+    }
+
+    function renderSetupRecommendedCards() {
+      var order = Object.keys(PROGRAM_TEMPLATES);
+      var list = document.getElementById('setup-recommended-list');
+      if (!list) return;
+
+      list.innerHTML = order.map(function (key) {
+        var tpl = PROGRAM_TEMPLATES[key];
+        var isCurrent = state.programId === key;
+        var daysArr = state.mode === 'home' ? tpl.home : tpl.gym;
+        var totalEx = daysArr.reduce(function (acc, d) {
+          return acc + (Array.isArray(d.exercises) ? d.exercises.length : 0);
+        }, 0);
+
+        return (
+          '<div class="rounded-2xl border ' + (isCurrent ? 'border-court bg-court-soft/30' : 'border-paper-line bg-paper-card') + ' p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<span class="text-sm font-extrabold text-ink-primary">' + esc(tpl.name) + '</span>' +
+                  '<span class="rounded-md bg-paper-subtle px-2 py-0.5 text-[11px] font-bold text-ink-secondary tabular-nums">' + daysArr.length + ' วัน · ' + totalEx + ' ท่า</span>' +
+                  (isCurrent ? '<span class="rounded-md bg-court px-2 py-0.5 text-[10px] font-extrabold text-white">กำลังใช้อยู่</span>' : '') +
+                '</div>' +
+                '<p class="mt-1 text-xs text-ink-secondary">' + esc(tpl.subtitle) + '</p>' +
+              '</div>' +
+              '<button type="button" onclick="applyProgramTemplate(\'' + esc(key) + '\', true)" ' +
+                'class="tap-compact shrink-0 rounded-xl bg-ink-primary px-4 text-xs font-extrabold text-paper-card hover:bg-court">เลือกใช้</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function createCustomProgramFromSetup(e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('custom-prog-name');
+      var daysEl = document.getElementById('custom-prog-days');
+      var progName = nameEl ? nameEl.value.trim() : '';
+      var dayCount = daysEl ? Math.max(1, Math.min(7, parseInt(daysEl.value, 10) || 4)) : 4;
+
+      if (!progName) {
+        showToast('กรุณาตั้งชื่อโปรแกรมก่อนครับ');
+        return;
+      }
+      if (!confirmReplaceProgram()) return;
+
+      function buildBlankDays(count, suffix) {
+        var arr = [];
+        for (var i = 1; i <= count; i++) {
+          var label = 'Day ' + i + (suffix ? ' · ' + suffix : '');
+          arr.push({
+            id: (suffix ? 'h_' : 'g_') + 'custom_day_' + i + '_' + Date.now(),
+            code: 'DAY ' + i,
+            tabLabel: label,
+            title: label,
+            focus: 'กด + เพิ่มท่าในวันนี้ เพื่อจัดตารางของตัวเอง',
+            exercises: []
+          });
+        }
+        return arr;
+      }
+
+      state.programId = 'custom_' + Date.now();
+      state.programName = progName;
+      state.workouts.gym = buildBlankDays(dayCount, '');
+      state.workouts.home = buildBlankDays(dayCount, 'Home');
+      state.activeDayId = (state.mode === 'home' ? state.workouts.home[0].id : state.workouts.gym[0].id);
+      state.editRoutineMode = true;
+      state.showProgramSetup = false;
+
+      if (nameEl) nameEl.value = '';
+      persistState('สร้างโปรแกรม "' + progName + '" แล้ว');
+      renderAll();
+      showToast('สร้าง "' + progName + '" (' + dayCount + ' วัน) แล้ว');
+    }
+
+    /* Program Picker & Custom Day Builder */
+    function openProgramSheet() {
+      var order = Object.keys(PROGRAM_TEMPLATES);
+      var list = document.getElementById('recommended-programs-list');
+      list.innerHTML = order.map(function (key) {
+        var tpl = PROGRAM_TEMPLATES[key];
+        var isCurrent = state.programId === key;
+        var dayCount = (state.mode === 'home' ? tpl.home : tpl.gym).length;
+        return (
+          '<div class="rounded-2xl border ' + (isCurrent ? 'border-court bg-court-soft/35' : 'border-paper-line bg-paper-bg') + ' p-3.5">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="text-sm font-extrabold text-ink-primary">' + esc(tpl.name) + '</span>' +
+                  '<span class="rounded-md bg-paper-card px-2 py-0.5 text-[11px] font-bold text-ink-secondary tabular-nums">' + dayCount + ' วัน</span>' +
+                  (isCurrent ? '<span class="rounded-md bg-court px-2 py-0.5 text-[10px] font-extrabold text-white">ใช้งานอยู่</span>' : '') +
+                '</div>' +
+                '<p class="mt-0.5 text-xs text-ink-secondary">' + esc(tpl.subtitle) + '</p>' +
+              '</div>' +
+              '<button type="button" onclick="applyProgramTemplate(\'' + esc(key) + '\')" ' +
+                'class="tap-compact shrink-0 rounded-xl bg-ink-primary px-3.5 text-xs font-extrabold text-paper-card hover:bg-court">โหลด</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      var modal = document.getElementById('program-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProgramSheet() {
+      var modal = document.getElementById('program-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function hasLoggedData() {
+      return ['gym', 'home'].some(function (m) {
+        return state.workouts[m].some(function (d) {
+          return d.exercises.some(function (ex) {
+            return String(ex.weightVal || '').replace(/^0$/, '') !== '' || String(ex.repsVal || '') !== '' ||
+              (Array.isArray(ex.completedSets) && ex.completedSets.some(Boolean));
+          });
+        });
+      });
+    }
+
+    function confirmReplaceProgram() {
+      return !hasLoggedData() || window.confirm('การเปลี่ยนโปรแกรมจะลบน้ำหนัก/ครั้งที่จดไว้ในตารางปัจจุบัน\nแนะนำให้ส่งออก JSON สำรองก่อน — ต้องการเปลี่ยนต่อไหม?');
+    }
+
+    function applyProgramTemplate(key, goToWorkout) {
+      var tpl = PROGRAM_TEMPLATES[key];
+      if (!tpl) return;
+      if (!confirmReplaceProgram()) return;
+
+      state.programId = tpl.id;
+      state.programName = tpl.name;
+      state.workouts.gym = tpl.gym.map(function (d) {
+        return {
+          id: d.id,
+          code: d.code,
+          tabLabel: d.tabLabel,
+          title: d.title,
+          focus: d.focus,
+          exercises: makeDayExercises(d.exercises)
+        };
+      });
+      state.workouts.home = tpl.home.map(function (d) {
+        return {
+          id: d.id,
+          code: d.code,
+          tabLabel: d.tabLabel,
+          title: d.title,
+          focus: d.focus,
+          exercises: makeDayExercises(d.exercises)
+        };
+      });
+
+      var currentDays = getModeDays();
+      state.activeDayId = currentDays[0] ? currentDays[0].id : 'day_1';
+      state.editRoutineMode = false;
+      if (goToWorkout) {
+        state.showProgramSetup = false;
+      }
+      persistState('โหลดโปรแกรม ' + tpl.name + ' แล้ว');
+      renderAll();
+      closeProgramSheet();
+      showToast('โหลด ' + tpl.name + ' แล้ว');
+    }
+
+    function openDayBuilderSheet(mode) {
+      var day = getCurrentDay();
+      var formMode = mode === 'edit' ? 'edit' : 'create';
+      document.getElementById('day-builder-mode').value = formMode;
+
+      if (formMode === 'edit' && day) {
+        document.getElementById('day-builder-title').textContent = 'แก้ไขวัน · ' + day.tabLabel;
+        document.getElementById('day-label-input').value = day.tabLabel || '';
+        document.getElementById('day-title-input').value = day.title || '';
+        document.getElementById('day-focus-input').value = day.focus || '';
+      } else {
+        var nextNum = getModeDays().length + 1;
+        document.getElementById('day-builder-title').textContent = 'สร้างวันใหม่ (Day ' + nextNum + ')';
+        document.getElementById('day-label-input').value = 'Day ' + nextNum;
+        document.getElementById('day-title-input').value = 'Day ' + nextNum;
+        document.getElementById('day-focus-input').value = '';
+      }
+
+      var modal = document.getElementById('day-builder-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayBuilderSheet() {
+      var modal = document.getElementById('day-builder-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveDayBuilder(e) {
+      e.preventDefault();
+      var formMode = document.getElementById('day-builder-mode').value;
+      var tabLabel = document.getElementById('day-label-input').value.trim();
+      var title = document.getElementById('day-title-input').value.trim();
+      var focus = document.getElementById('day-focus-input').value.trim();
+
+      if (!tabLabel || !title) {
+        showToast('กรุณากรอกชื่อวัน');
+        return;
+      }
+
+      var days = getModeDays();
+      if (formMode === 'edit') {
+        var cur = getCurrentDay();
+        if (cur) {
+          cur.tabLabel = tabLabel;
+          cur.title = title;
+          cur.focus = focus || 'ตารางที่ออกแบบเอง';
+          persistState('อัปเดตชื่อวันแล้ว');
+          showToast('อัปเดตวันแล้ว');
+        }
+      } else {
+        var newIdx = days.length + 1;
+        var newDay = {
+          id: 'day-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          code: 'DAY ' + newIdx,
+          tabLabel: tabLabel,
+          title: title,
+          focus: focus || 'กด + เพิ่มท่าในวันนี้ เพื่อเริ่มจัดตาราง',
+          exercises: []
+        };
+        days.push(newDay);
+        state.activeDayId = newDay.id;
+        state.programId = 'custom_program';
+        persistState('สร้าง ' + tabLabel + ' แล้ว');
+        showToast('สร้าง ' + tabLabel + ' แล้ว');
+      }
+
+      closeDayBuilderSheet();
+      renderTabsAndExercises();
+    }
+
+    function deleteActiveDay() {
+      var days = getModeDays();
+      if (days.length <= 1) {
+        showToast('ต้องมีอย่างน้อย 1 วันในโปรแกรม');
+        return;
+      }
+      var cur = getCurrentDay();
+      var idx = days.findIndex(function (d) { return d.id === cur.id; });
+      if (idx === -1) return;
+      if (cur.exercises.length && !window.confirm('ลบ "' + cur.tabLabel + '" และท่าทั้งหมดในวันนี้?')) return;
+      days.splice(idx, 1);
+      days.forEach(function (d, i) {
+        d.code = 'DAY ' + (i + 1);
+      });
+      var fallback = days[Math.max(0, idx - 1)];
+      state.activeDayId = fallback.id;
+      persistState('ลบวันออกแล้ว');
+      renderTabsAndExercises();
+      showToast('ลบวันออกแล้ว');
+    }
+
+    function toggleRoutineEditMode() {
+      state.editRoutineMode = !state.editRoutineMode;
+      persistState(state.editRoutineMode ? 'เปิดโหมดแก้ไขตาราง' : 'ออกจากโหมดแก้ไขตาราง');
+      renderTabsAndExercises();
+    }
+
+    function setWorkoutMode(mode) {
+      if (mode !== 'gym' && mode !== 'home') return;
+      state.mode = mode;
+      persistState(mode === 'gym' ? 'สลับเป็นโหมด GYM' : 'สลับเป็นโหมด HOME');
+      renderAll();
+      showToast(mode === 'gym' ? 'โหมด GYM · เข้าฟิตเนส' : 'โหมด HOME · เล่นที่บ้าน');
+    }
+
+    function renderModeSwitcher() {
+      var gymBtn = document.getElementById('mode-btn-gym');
+      var homeBtn = document.getElementById('mode-btn-home');
+      var badge = document.getElementById('active-mode-badge');
+      var heading = document.getElementById('program-name-heading');
+
+      if (heading) {
+        heading.textContent = state.programName || 'HoopsLift 4-Day';
+      }
+
+      if (state.mode === 'gym') {
+        gymBtn.className = 'tap-compact flex items-center justify-center gap-2 rounded-lg bg-ink-primary px-3 text-xs font-extrabold text-paper-card shadow-2xs sm:text-sm';
+        homeBtn.className = 'tap-compact flex items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold text-ink-secondary hover:text-ink-primary sm:text-sm';
+        if (badge) {
+          badge.textContent = 'GYM';
+          badge.className = 'rounded-md border border-gymtag-border bg-gymtag-bg px-2 py-0.5 text-[11px] font-extrabold text-gymtag-text';
+        }
+      } else {
+        homeBtn.className = 'tap-compact flex items-center justify-center gap-2 rounded-lg bg-ink-primary px-3 text-xs font-extrabold text-paper-card shadow-2xs sm:text-sm';
+        gymBtn.className = 'tap-compact flex items-center justify-center gap-2 rounded-lg px-3 text-xs font-bold text-ink-secondary hover:text-ink-primary sm:text-sm';
+        if (badge) {
+          badge.textContent = 'HOME · BW';
+          badge.className = 'rounded-md border border-hometag-border bg-hometag-bg px-2 py-0.5 text-[11px] font-extrabold text-hometag-text';
+        }
+      }
+    }
+
+    function selectDay(dayId) {
+      state.activeDayId = dayId;
+      persistState();
+      renderTabsAndExercises();
+    }
+
+    function renderTabsAndExercises() {
+      var days = getModeDays();
+      var activeDay = getCurrentDay();
+      var strip = document.getElementById('day-tabs-strip');
+
+      if (strip) {
+        strip.innerHTML = days.map(function (day) {
+          var active = day.id === activeDay.id;
+          var total = 0;
+          var done = 0;
+          day.exercises.forEach(function (ex) {
+            var cSets = Array.isArray(ex.completedSets) ? ex.completedSets : [];
+            total += cSets.length;
+            done += cSets.filter(Boolean).length;
+          });
+
+          return (
+            '<button type="button" onclick="selectDay(\'' + esc(day.id) + '\')" ' +
+              'class="tap-compact shrink-0 inline-flex items-center gap-2 rounded-xl border px-3.5 text-left whitespace-nowrap ' +
+              (active
+                ? 'border-court bg-court text-white font-extrabold shadow-xs'
+                : 'border-paper-lineStrong bg-paper-card text-ink-primary font-bold hover:border-ink-primary') + '">' +
+              '<span class="text-xs sm:text-sm">' + esc(day.tabLabel) + '</span>' +
+              '<span class="rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums ' +
+                (active ? 'bg-white/20 text-white' : 'bg-paper-subtle text-ink-secondary') + '">' + done + '/' + total + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      var totalDaySets = 0;
+      var doneDaySets = 0;
+      activeDay.exercises.forEach(function (ex) {
+        var cSets = Array.isArray(ex.completedSets) ? ex.completedSets : [];
+        totalDaySets += cSets.length;
+        doneDaySets += cSets.filter(Boolean).length;
+      });
+
+      document.getElementById('active-day-code').textContent = activeDay.code;
+      document.getElementById('active-day-title').textContent = activeDay.title;
+      document.getElementById('active-day-focus').textContent = activeDay.focus;
+      document.getElementById('day-progress-text').textContent = 'เช็กแล้ว ' + doneDaySets + '/' + totalDaySets + ' เซ็ต';
+
+      var isEditing = Boolean(state.editRoutineMode);
+      var editBtn = document.getElementById('edit-routine-toggle-btn');
+      var editLabel = document.getElementById('edit-routine-label');
+      var designBar = document.getElementById('day-design-bar');
+
+      if (editBtn && editLabel) {
+        editLabel.textContent = isEditing ? 'เสร็จสิ้น' : 'แก้ไขตาราง';
+        editBtn.className = isEditing
+          ? 'tap-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-primary px-3.5 text-xs font-extrabold text-paper-card'
+          : 'tap-btn inline-flex items-center justify-center gap-1.5 rounded-xl border border-paper-lineStrong bg-paper-card px-3.5 text-xs font-extrabold text-ink-primary hover:border-ink-primary';
+      }
+      if (designBar) {
+        designBar.classList.toggle('hidden', !isEditing);
+        designBar.classList.toggle('flex', isEditing);
+      }
+
+      renderModeSwitcher();
+
+      var list = document.getElementById('exercises-list');
+      if (!list) return;
+
+      if (!activeDay.exercises.length) {
+        list.innerHTML =
+          '<div class="rounded-2xl border border-dashed border-paper-lineStrong bg-paper-card p-7 text-center">' +
+            '<p class="text-sm font-extrabold text-ink-primary">ยังไม่มีท่าใน ' + esc(activeDay.title) + '</p>' +
+            '<p class="mt-1 text-xs text-ink-secondary">เพิ่มท่าของวันนี้จากคลังท่า หรือเลือกโปรแกรมแนะนำได้ทันที</p>' +
+            '<div class="mt-4 flex flex-wrap items-center justify-center gap-2">' +
+              '<button type="button" onclick="openAddExerciseSheet()" class="tap-btn rounded-xl bg-court px-4 text-xs font-extrabold text-white hover:bg-court-hover">+ เพิ่มท่าในวันนี้</button>' +
+              '<button type="button" onclick="openProgramSheet()" class="tap-btn rounded-xl border border-paper-lineStrong bg-paper-bg px-4 text-xs font-bold text-ink-primary hover:border-ink-primary">เลือกโปรแกรมแนะนำ</button>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      list.innerHTML = activeDay.exercises.map(function (ex, idx) {
+        var sets = Array.isArray(ex.completedSets) ? ex.completedSets : Array(ex.setsCount || 3).fill(false);
+        var isDoneAll = sets.length > 0 && sets.every(Boolean);
+        var isHomeTag = ex.env === 'HOME';
+        var prev = lastLog(ex.name);
+        var latestDisplay = prev ? prev.text : (ex.lastStat || '');
+        var phW = prev && prev.weight ? 'ครั้งก่อน ' + prev.weight + ' kg' : 'น้ำหนัก (kg)';
+        var phR = prev && prev.reps ? 'ครั้งก่อน ' + prev.reps + ' ครั้ง' : 'จำนวนครั้ง';
+
+        var envPill = isHomeTag
+          ? '<span class="rounded-md border border-hometag-border bg-hometag-bg px-1.5 py-0.5 text-[10px] font-extrabold text-hometag-text">HOME</span>'
+          : '<span class="rounded-md border border-gymtag-border bg-gymtag-bg px-1.5 py-0.5 text-[10px] font-extrabold text-gymtag-text">GYM</span>';
+
+        var setButtons = sets.map(function (checked, sIdx) {
+          return (
+            '<button type="button" onclick="toggleSet(\'' + esc(ex.id) + '\', ' + sIdx + ')" ' +
+              'class="tap-compact flex-1 min-w-[64px] rounded-xl border text-xs font-extrabold tabular-nums sm:flex-initial sm:px-3.5 ' +
+              (checked
+                ? 'border-emerald-700/30 bg-emerald-700 text-white'
+                : 'border-paper-lineStrong bg-paper-bg text-ink-primary hover:border-court') + '">' +
+              (checked ? '✓ ' : '') + 'S' + (sIdx + 1) +
+            '</button>'
+          );
+        }).join('');
+
+        var manageControls = isEditing
+          ? (
+            '<div class="ml-auto flex items-center gap-1 shrink-0">' +
+              '<button type="button" onclick="moveEx(\'' + esc(ex.id) + '\', -1)" ' + (idx === 0 ? 'disabled' : '') + ' ' +
+                'class="flex h-9 w-9 items-center justify-center rounded-lg border border-paper-line bg-paper-bg text-ink-secondary hover:border-ink-primary hover:text-ink-primary disabled:opacity-25 disabled:pointer-events-none" aria-label="เลื่อนขึ้น">' +
+                '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m18 15-6-6-6 6"></path></svg>' +
+              '</button>' +
+              '<button type="button" onclick="moveEx(\'' + esc(ex.id) + '\', 1)" ' + (idx === activeDay.exercises.length - 1 ? 'disabled' : '') + ' ' +
+                'class="flex h-9 w-9 items-center justify-center rounded-lg border border-paper-line bg-paper-bg text-ink-secondary hover:border-ink-primary hover:text-ink-primary disabled:opacity-25 disabled:pointer-events-none" aria-label="เลื่อนลง">' +
+                '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"></path></svg>' +
+              '</button>' +
+              '<button type="button" onclick="openEditExerciseSheet(\'' + esc(ex.id) + '\')" ' +
+                'class="flex h-9 w-9 items-center justify-center rounded-lg border border-paper-line bg-paper-bg text-ink-secondary hover:border-court hover:text-court" aria-label="แก้ไขท่า">' +
+                '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>' +
+              '</button>' +
+              '<button type="button" onclick="deleteEx(\'' + esc(ex.id) + '\')" ' +
+                'class="flex h-9 w-9 items-center justify-center rounded-lg border border-paper-line bg-paper-bg text-ink-secondary hover:border-red-400 hover:text-red-700" aria-label="ลบท่า">' +
+                '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>' +
+              '</button>' +
+            '</div>'
+          )
+          : '';
+
+        return (
+          '<article class="rounded-2xl border ' + (isDoneAll ? 'border-emerald-700/35 bg-white' : 'border-paper-line bg-paper-card') + ' p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">' +
+            '<div class="flex flex-wrap items-start justify-between gap-2">' +
+              '<div class="flex min-w-0 flex-1 basis-[55%] items-start gap-2.5">' +
+                '<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold tabular-nums ' +
+                  (isDoneAll ? 'bg-emerald-700 text-white' : 'bg-paper-subtle text-ink-primary') + '">' + (idx + 1) + '</span>' +
+                '<div class="min-w-0">' +
+                  '<div class="flex flex-wrap items-center gap-1.5">' +
+                    envPill +
+                    '<span class="rounded-md bg-court-soft px-2 py-0.5 text-[11px] font-extrabold text-court tabular-nums">' + esc(ex.target || '-') + '</span>' +
+                  '</div>' +
+                  '<h3 class="mt-1 text-sm font-extrabold leading-snug text-ink-primary sm:text-base break-words">' + esc(ex.name) + '</h3>' +
+                  (ex.note ? '<p class="mt-0.5 text-[11px] text-ink-muted">' + esc(ex.note) + '</p>' : '') +
+                  (latestDisplay ? '<p class="mt-0.5 text-xs font-medium text-ink-secondary tabular-nums">ล่าสุด: ' + esc(latestDisplay) + '</p>' : '') +
+                '</div>' +
+              '</div>' +
+              manageControls +
+            '</div>' +
+
+            '<div class="mt-3 grid grid-cols-2 gap-2">' +
+              '<input type="number" inputmode="decimal" step="0.5" value="' + esc(ex.weightVal) + '" placeholder="' + esc(phW) + '" ' +
+                'oninput="updateExNumeric(\'' + esc(ex.id) + '\', \'weight\', this.value)" ' +
+                'class="h-11 flex-1 rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-bold text-ink-primary tabular-nums placeholder:font-normal placeholder:text-ink-muted focus:border-court focus:bg-white focus:outline-none" />' +
+              '<input type="number" inputmode="decimal" step="1" value="' + esc(ex.repsVal) + '" placeholder="' + esc(phR) + '" ' +
+                'oninput="updateExNumeric(\'' + esc(ex.id) + '\', \'reps\', this.value)" ' +
+                'class="h-11 flex-1 rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-bold text-ink-primary tabular-nums placeholder:font-normal placeholder:text-ink-muted focus:border-court focus:bg-white focus:outline-none" />' +
+            '</div>' +
+
+            '<div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' + setButtons + '</div>' +
+              '<button type="button" onclick="openSwapSheet(\'' + esc(ex.id) + '\')" class="self-start text-xs font-extrabold text-court hover:underline sm:self-center">⇄ สลับท่า</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    function toggleSet(exId, setIdx) {
+      var day = getCurrentDay();
+      var ex = day.exercises.find(function (e) { return e.id === exId; });
+      if (!ex || !Array.isArray(ex.completedSets) || ex.completedSets[setIdx] === undefined) return;
+      ex.completedSets[setIdx] = !ex.completedSets[setIdx];
+      if (ex.completedSets[setIdx] && timerBarVisible) quickStartRestTimer(timerDuration);
+      persistState('บันทึกเซ็ตแล้ว');
+      renderTabsAndExercises();
+    }
+
+    function resetActiveDayChecks() {
+      var day = getCurrentDay();
+      day.exercises.forEach(function (ex) {
+        var len = Array.isArray(ex.completedSets) ? ex.completedSets.length : (ex.setsCount || 3);
+        ex.completedSets = Array(len).fill(false);
+      });
+      persistState('ล้างติ๊กวันนี้แล้ว');
+      renderTabsAndExercises();
+      showToast('ล้างติ๊กของวันนี้แล้ว');
+    }
+
+    function updateExNumeric(exId, field, val) {
+      var day = getCurrentDay();
+      var ex = day.exercises.find(function (e) { return e.id === exId; });
+      if (!ex) return;
+
+      if (field === 'weight') {
+        ex.weightVal = val;
+      } else if (field === 'reps') {
+        ex.repsVal = val;
+      }
+
+      var wTrim = String(ex.weightVal || '').trim();
+      var rTrim = String(ex.repsVal || '').trim();
+      var wPart = wTrim !== '' ? (wTrim === '0' ? 'BW' : (wTrim + ' kg')) : '';
+      var rPart = rTrim !== '' ? (rTrim + ' ครั้ง') : '';
+      var combined = [wPart, rPart].filter(Boolean).join(' x ');
+      if (combined) {
+        ex.lastStat = combined;
+      }
+      persistState('บันทึกน้ำหนัก/ครั้งแล้ว');
+    }
+
+    function quickStartRestTimer(sec) {
+      var targetSec = Number(sec) || 90;
+      if (!timerBarVisible) {
+        toggleTimerBar();
+      }
+      stopTimerHandle();
+      timerDuration = targetSec;
+      timerRemaining = targetSec;
+      timerActive = true;
+      renderTimer();
+      timerHandle = setInterval(function () {
+        timerRemaining -= 1;
+        if (timerRemaining <= 0) {
+          timerRemaining = 0;
+          stopTimerHandle();
+          beepDone();
+          showToast('ครบเวลาพักแล้ว!');
+        }
+        renderTimer();
+      }, 1000);
+      showToast('เริ่มจับเวลาพัก ' + targetSec + ' วิ');
+    }
+
+    function moveEx(exId, delta) {
+      var day = getCurrentDay();
+      var idx = day.exercises.findIndex(function (e) { return e.id === exId; });
+      if (idx === -1) return;
+      var targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= day.exercises.length) return;
+      var moved = day.exercises.splice(idx, 1)[0];
+      day.exercises.splice(targetIdx, 0, moved);
+      persistState('จัดลำดับท่าใหม่แล้ว');
+      renderTabsAndExercises();
+    }
+
+    function deleteEx(exId) {
+      var day = getCurrentDay();
+      var idx = day.exercises.findIndex(function (e) { return e.id === exId; });
+      if (idx === -1) return;
+      day.exercises.splice(idx, 1);
+      persistState('ลบท่าแล้ว');
+      renderTabsAndExercises();
+      showToast('ลบท่าออกแล้ว');
+    }
+
+    /* Body Weight & Basketball Schedule */
+    function toggleWeightDrawer() {
+      state.weightDrawerOpen = !state.weightDrawerOpen;
+      persistState();
+      renderWeightSection();
+    }
+
+    function getLatestWeight() {
+      if (state.quickWeights.length > 0) {
+        var qw = parseFloat(state.quickWeights[0].weight);
+        if (!Number.isNaN(qw)) return qw;
+      }
+      for (var i = state.weeklyWeights.length - 1; i >= 0; i--) {
+        var ww = parseFloat(state.weeklyWeights[i].value);
+        if (!Number.isNaN(ww)) return ww;
+      }
+      return Number(state.baselineWeightKg) || 60.0;
+    }
+
+    function renderWeightSection() {
+      var latest = getLatestWeight();
+      var base = Number(state.baselineWeightKg) || 60.0;
+      var diff = Number((latest - base).toFixed(1));
+
+      document.getElementById('current-weight-pill').textContent = latest.toFixed(1) + ' kg';
+      var deltaPill = document.getElementById('weight-delta-pill');
+      deltaPill.textContent = (diff > 0 ? '+' : '') + diff.toFixed(1) + ' kg';
+      deltaPill.className = diff > 0
+        ? 'rounded-md bg-emerald-100 px-2 py-0.5 text-[11px] font-extrabold text-emerald-800 tabular-nums'
+        : 'rounded-md bg-paper-subtle px-2 py-0.5 text-[11px] font-bold text-ink-secondary tabular-nums';
+
+      var drawer = document.getElementById('weight-drawer');
+      var btnLabel = document.getElementById('weight-drawer-btn-label');
+      drawer.classList.toggle('hidden', !state.weightDrawerOpen);
+      btnLabel.textContent = state.weightDrawerOpen ? 'พับเก็บ' : 'จดน้ำหนักตัว';
+
+      var weeksList = document.getElementById('weekly-weights-list');
+      weeksList.innerHTML = state.weeklyWeights.map(function (w, idx) {
+        return (
+          '<div class="flex items-center justify-between gap-1 rounded-xl border border-paper-line bg-paper-bg px-2.5 py-1.5">' +
+            '<span class="truncate text-xs font-bold text-ink-secondary">' + esc(w.label) + '</span>' +
+            '<input type="number" inputmode="decimal" step="0.1" value="' + esc(w.value) + '" placeholder="60.0" ' +
+              'onchange="updateWeekWeight(' + idx + ', this.value)" ' +
+              'class="h-9 w-16 rounded-lg border border-paper-lineStrong bg-paper-card px-2 text-right text-xs font-extrabold text-ink-primary tabular-nums focus:border-court focus:outline-none" />' +
+          '</div>'
+        );
+      }).join('');
+
+      var schedInput = document.getElementById('schedule-note-input');
+      if (schedInput && document.activeElement !== schedInput) {
+        schedInput.value = state.scheduleNote || '';
+      }
+
+      var chips = document.getElementById('quick-weight-chips');
+      if (chips) {
+        chips.innerHTML = state.quickWeights.slice(0, 6).map(function (item, idx) {
+          var wNum = parseFloat(item.weight);
+          var wLabel = Number.isNaN(wNum) ? esc(item.weight) : (wNum.toFixed(1) + ' kg');
+          return (
+            '<span class="inline-flex items-center gap-1.5 rounded-lg border border-paper-line bg-paper-card px-2 py-1 text-[11px] font-bold text-ink-primary tabular-nums">' +
+              '<span>' + wLabel + (item.note ? ' · ' + esc(item.note) : '') + '</span>' +
+              '<button type="button" onclick="removeQuickWeight(' + idx + ')" class="text-ink-muted hover:text-red-600" aria-label="ลบรายการน้ำหนัก">×</button>' +
+            '</span>'
+          );
+        }).join('');
+      }
+    }
+
+    function updateWeekWeight(idx, val) {
+      if (!state.weeklyWeights[idx]) return;
+      state.weeklyWeights[idx].value = String(val || '').trim();
+      persistState('บันทึกน้ำหนักรายสัปดาห์แล้ว');
+      renderWeightSection();
+    }
+
+    function addWeightWeek() {
+      var nextNum = state.weeklyWeights.length + 1;
+      state.weeklyWeights.push({ label: 'สัปดาห์ ' + nextNum, value: '' });
+      persistState('เพิ่มสัปดาห์ที่ ' + nextNum + ' แล้ว');
+      renderWeightSection();
+    }
+
+    function submitQuickWeight() {
+      var wInput = document.getElementById('quick-weight-input');
+      var nInput = document.getElementById('quick-weight-note');
+      if (!wInput) return;
+      var num = parseFloat(wInput.value);
+      if (Number.isNaN(num) || num <= 0) {
+        showToast('กรอกน้ำหนักเป็นตัวเลขก่อนครับ');
+        return;
+      }
+      state.quickWeights.unshift({
+        weight: num.toFixed(1),
+        note: nInput ? nInput.value.trim() : '',
+        time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+      });
+      wInput.value = '';
+      if (nInput) nInput.value = '';
+      persistState('บันทึกน้ำหนัก ' + num.toFixed(1) + ' kg แล้ว');
+      renderWeightSection();
+      showToast('บันทึก ' + num.toFixed(1) + ' kg แล้ว');
+    }
+
+    function removeQuickWeight(idx) {
+      state.quickWeights.splice(idx, 1);
+      persistState('ลบรายการน้ำหนักแล้ว');
+      renderWeightSection();
+    }
+
+    function updateScheduleNote(val) {
+      state.scheduleNote = String(val || '');
+      persistState('อัปเดตตารางซ้อมแล้ว');
+    }
+
+    /* Searchable Catalog & Custom Exercise Modal */
+    var activeCatalogCategory = 'all';
+    var catalogSearchQuery = '';
+    var pickerSetsCount = 3;
+    var pickerRepsValue = '8-10';
+
+    function formatPickerTarget(sets, reps) {
+      var cleanReps = String(reps || '').trim() || '8-10';
+      return cleanReps + ' x ' + sets;
+    }
+
+    /* Add / Pick / Edit Exercise Modal */
+    var activePresetFilter = 'all';
+    var quickAddSets = 3;
+    var quickAddReps = '8-10';
+
+    function updateQuickAddPreview() {
+      var el = document.getElementById('quick-add-preview');
+      if (!el) return;
+      el.textContent = quickAddReps.indexOf('x') !== -1 ? quickAddReps : (quickAddReps + ' x ' + quickAddSets);
+    }
+
+    function selectQuickSets(n) {
+      quickAddSets = Number(n) || 3;
+      document.querySelectorAll('.qsets-btn').forEach(function (btn) {
+        var val = Number(btn.getAttribute('data-qsets'));
+        btn.className = val === quickAddSets
+          ? 'qsets-btn rounded-lg border border-court bg-court-soft py-1.5 text-xs font-extrabold text-court tabular-nums'
+          : 'qsets-btn rounded-lg border border-paper-lineStrong bg-paper-card py-1.5 text-xs font-extrabold text-ink-primary tabular-nums';
+      });
+      updateQuickAddPreview();
+    }
+
+    function selectQuickReps(repStr) {
+      quickAddReps = repStr || '8-10';
+      document.querySelectorAll('.qreps-btn').forEach(function (btn) {
+        var val = btn.getAttribute('data-qreps');
+        var isTime = val && (val.indexOf('วิ') !== -1 || val.indexOf('ข้าง') !== -1);
+        btn.className = val === quickAddReps
+          ? (isTime
+              ? 'qreps-btn shrink-0 rounded-lg border border-court bg-court-soft px-2.5 py-1.5 text-xs font-extrabold text-court'
+              : 'qreps-btn shrink-0 rounded-lg border border-court bg-court-soft px-2.5 py-1.5 text-xs font-extrabold text-court tabular-nums')
+          : (isTime
+              ? 'qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary'
+              : 'qreps-btn shrink-0 rounded-lg border border-paper-lineStrong bg-paper-card px-2.5 py-1.5 text-xs font-bold text-ink-primary tabular-nums');
+      });
+      updateQuickAddPreview();
+    }
+
+    function openAddExerciseSheet() {
+      var day = getCurrentDay();
+      document.getElementById('add-sheet-title').textContent = 'เพิ่มท่าในวันนี้ · ' + day.tabLabel;
+      document.getElementById('add-sheet-sub').textContent = 'โหมดปัจจุบัน: ' + state.mode.toUpperCase() + ' — ค้นหา เลือกเซ็ต/ครั้ง แล้วกดเพิ่ม';
+      document.getElementById('edit-ex-id').value = '';
+      document.getElementById('ex-name-input').value = '';
+
+      var catSelect = document.getElementById('ex-cat-select');
+      if (catSelect) {
+        catSelect.value = state.mode === 'home' ? 'HOME' : 'GYM';
+      }
+
+      document.getElementById('ex-sets-select').value = '3';
+      document.getElementById('ex-target-input').value = '8-10 x 3';
+      document.getElementById('ex-latest-input').value = state.mode === 'home' ? 'BW x 10' : '';
+      document.getElementById('ex-note-input').value = '';
+
+      var searchEl = document.getElementById('preset-search-input');
+      if (searchEl) searchEl.value = '';
+
+      activePresetFilter = 'all'; activeEquip = 'all'; swapExId = '';
+      selectQuickSets(3);
+      selectQuickReps('8-10');
+      switchAddSheetTab('preset');
+      renderPresetLibrary();
+
+      var modal = document.getElementById('add-exercise-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function setPresetFilter(k) { activePresetFilter = k; renderPresetLibrary(); }
+    function setEquipFilter(k) { activeEquip = k; renderPresetLibrary(); }
+
+    function getFilteredPresets() {
+      var searchEl = document.getElementById('preset-search-input');
+      var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      return EXERCISE_LIB.filter(function (it) {
+        if (activePresetFilter !== 'all' && it.muscle !== activePresetFilter) return false;
+        if (activeEquip !== 'all' && it.equip !== activeEquip) return false;
+        if (!q) return true;
+        return (it.name + ' ' + it.mLabel + ' ' + it.eLabel + ' ' + it.sec).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+
+    function chipHtml(label, on, fn, arg) {
+      return '<button type="button" onclick="' + fn + '(\'' + arg + '\')" class="rounded-lg px-2.5 py-1.5 text-xs font-bold ' +
+        (on ? 'bg-ink-primary text-paper-card' : 'border border-paper-line bg-paper-bg text-ink-secondary') + '">' + label + '</button>';
+    }
+
+    function renderPresetLibrary() {
+      var mk = Object.keys(MUSCLES), ek = Object.keys(EQUIPS);
+      document.getElementById('preset-filter-row').innerHTML = chipHtml('ทุกส่วน', activePresetFilter === 'all', 'setPresetFilter', 'all') +
+        mk.map(function (k) { return chipHtml(MUSCLES[k], activePresetFilter === k, 'setPresetFilter', k); }).join('');
+      document.getElementById('preset-equip-row').innerHTML = chipHtml('ทุกอุปกรณ์', activeEquip === 'all', 'setEquipFilter', 'all') +
+        ek.map(function (k) { return chipHtml(EQUIPS[k], activeEquip === k, 'setEquipFilter', k); }).join('');
+
+      var filtered = getFilteredPresets();
+      var container = document.getElementById('preset-library-list');
+      if (!filtered.length) {
+        var qv = document.getElementById('preset-search-input').value.trim();
+        container.innerHTML = '<div class="rounded-xl border border-dashed border-paper-lineStrong bg-paper-bg p-4 text-center">' +
+          '<p class="text-xs font-bold text-ink-primary">ไม่พบท่า' + (qv ? ' "' + esc(qv) + '"' : '') + '</p>' +
+          '<button type="button" onclick="quickSwitchToCustomWithName()" class="mt-2 rounded-xl bg-court px-3.5 py-2 text-xs font-extrabold text-white">+ พิมพ์เพิ่มท่านี้เอง</button></div>';
+        return;
+      }
+      container.innerHTML = filtered.map(function (p, i) {
+        return '<div class="flex items-center justify-between gap-3 rounded-xl border border-paper-line bg-paper-bg p-3">' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="text-sm font-extrabold leading-snug text-ink-primary break-words">' + esc(p.name) + '</div>' +
+            '<div class="mt-1 flex flex-wrap gap-1"><span class="rounded bg-court-soft px-1.5 py-0.5 text-[10px] font-extrabold text-court">' + esc(p.mLabel) + '</span>' +
+              '<span class="rounded bg-paper-subtle px-1.5 py-0.5 text-[10px] font-extrabold text-ink-secondary">' + esc(p.eLabel) + '</span></div>' +
+            (p.sec ? '<div class="mt-1 text-[11px] text-ink-secondary">รอง: ' + esc(p.sec) + '</div>' : '') +
+            (p.tip ? '<div class="text-[11px] text-ink-muted">' + esc(p.tip) + '</div>' : '') +
+          '</div>' +
+          '<button type="button" onclick="pickPresetExercise(' + i + ')" class="tap-compact shrink-0 rounded-xl bg-court px-3.5 text-xs font-extrabold text-white hover:bg-court-hover">' + (swapExId ? 'สลับ' : '+ เพิ่ม') + '</button></div>';
+      }).join('');
+    }
+
+    function openSwapSheet(exId) {
+      var ex = getCurrentDay().exercises.find(function (e) { return e.id === exId; });
+      if (!ex) return;
+      openAddExerciseSheet();
+      swapExId = exId;
+      activePresetFilter = libMuscleOf(ex.name) || 'all';
+      document.getElementById('add-sheet-title').textContent = 'สลับท่า';
+      document.getElementById('add-sheet-sub').textContent = 'แทน "' + ex.name + '" ด้วยท่าที่ได้กล้ามเนื้อส่วนเดียวกัน';
+      renderPresetLibrary();
+    }
+
+    function quickSwitchToCustomWithName() {
+      var searchEl = document.getElementById('preset-search-input');
+      var q = searchEl ? searchEl.value.trim() : '';
+      switchAddSheetTab('custom');
+      var nameInput = document.getElementById('ex-name-input');
+      if (nameInput && q) nameInput.value = q;
+    }
+
+    function pickPresetExercise(filteredIndex) {
+      var chosen = getFilteredPresets()[filteredIndex];
+      if (!chosen) return;
+      var day = getCurrentDay();
+      var sCount = quickAddSets || 3;
+      var targetText = quickAddReps.indexOf('x') !== -1 ? quickAddReps : (quickAddReps + ' x ' + sCount);
+      var note = chosen.mLabel + (chosen.sec ? ' · รอง: ' + chosen.sec : '');
+      var fields = { name: chosen.name, env: chosen.env, target: targetText, setsCount: sCount, lastStat: '',
+        weightVal: chosen.env === 'HOME' ? '0' : '', repsVal: '', note: note, completedSets: Array(sCount).fill(false) };
+      var tgt = swapExId ? day.exercises.find(function (e) { return e.id === swapExId; }) : null;
+      if (tgt) { Object.keys(fields).forEach(function (k) { tgt[k] = fields[k]; }); }
+      else { fields.id = 'lib-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6); day.exercises.push(fields); }
+      persistState((tgt ? 'สลับเป็น "' : 'เพิ่ม "') + chosen.name + '" แล้ว');
+      renderTabsAndExercises();
+      closeAddExerciseSheet();
+      showToast((tgt ? 'สลับเป็น ' : 'เพิ่ม ') + chosen.name);
+    }
+
+    function closeAddExerciseSheet() {
+      swapExId = '';
+      var modal = document.getElementById('add-exercise-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAddSheetTab(tab) {
+      var presetBtn = document.getElementById('sheet-tab-preset');
+      var customBtn = document.getElementById('sheet-tab-custom');
+      var presetPanel = document.getElementById('sheet-panel-preset');
+      var customPanel = document.getElementById('custom-exercise-form');
+
+      if (tab === 'preset') {
+        presetBtn.className = 'tap-compact rounded-lg bg-paper-card text-xs font-extrabold text-ink-primary shadow-2xs';
+        customBtn.className = 'tap-compact rounded-lg text-xs font-bold text-ink-secondary';
+        presetPanel.classList.remove('hidden');
+        customPanel.classList.add('hidden');
+      } else {
+        customBtn.className = 'tap-compact rounded-lg bg-paper-card text-xs font-extrabold text-ink-primary shadow-2xs';
+        presetBtn.className = 'tap-compact rounded-lg text-xs font-bold text-ink-secondary';
+        customPanel.classList.remove('hidden');
+        presetPanel.classList.add('hidden');
+      }
+    }
+
+    function saveExerciseModal(e) {
+      e.preventDefault();
+      var day = getCurrentDay();
+      var editId = document.getElementById('edit-ex-id').value.trim();
+      var name = document.getElementById('ex-name-input').value.trim();
+      var catVal = document.getElementById('ex-cat-select').value;
+      var env = catVal === 'HOME' ? 'HOME' : 'GYM';
+      var setsCount = Math.max(1, Math.min(8, parseInt(document.getElementById('ex-sets-select').value, 10) || 3));
+      var repsText = document.getElementById('ex-target-input').value.trim() || '8-10';
+      var target = repsText.indexOf('x') !== -1 ? repsText : (repsText + ' x ' + setsCount);
+      var lastStat = document.getElementById('ex-latest-input').value.trim();
+      var note = document.getElementById('ex-note-input').value.trim();
+
+      if (!name) {
+        showToast('กรุณากรอกชื่อท่า');
+        return;
+      }
+
+      if (editId) {
+        var targetEx = day.exercises.find(function (item) { return item.id === editId; });
+        if (targetEx) {
+          var prevSets = Array.isArray(targetEx.completedSets) ? targetEx.completedSets : [];
+          targetEx.name = name;
+          targetEx.env = env;
+          targetEx.setsCount = setsCount;
+          targetEx.target = target;
+          targetEx.lastStat = lastStat;
+          targetEx.note = note;
+          targetEx.completedSets = Array.from({ length: setsCount }, function (_, idx) {
+            return Boolean(prevSets[idx]);
+          });
+          persistState('อัปเดตท่าแล้ว');
+          showToast('อัปเดตท่าเรียบร้อย');
+        }
+      } else {
+        day.exercises.push({
+          id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: name,
+          env: env,
+          target: target,
+          setsCount: setsCount,
+          lastStat: lastStat,
+          weightVal: env === 'HOME' ? '0' : '',
+          repsVal: '',
+          note: note,
+          completedSets: Array(setsCount).fill(false)
+        });
+        persistState('เพิ่ม "' + name + '" แล้ว');
+        showToast('เพิ่ม "' + name + '" แล้ว');
+      }
+
+      closeAddExerciseSheet();
+      renderTabsAndExercises();
+    }
+
+    function openEditExerciseSheet(exId) {
+      var day = getCurrentDay();
+      var ex = day.exercises.find(function (item) { return item.id === exId; });
+      if (!ex) return;
+
+      document.getElementById('add-sheet-title').textContent = 'แก้ไขท่า · ' + day.tabLabel;
+      document.getElementById('add-sheet-sub').textContent = 'ปรับชื่อ หมวด จำนวนเซ็ต หรือหมายเหตุของท่านี้';
+      document.getElementById('edit-ex-id').value = ex.id;
+      document.getElementById('ex-name-input').value = ex.name || '';
+      document.getElementById('ex-cat-select').value = ex.env === 'HOME' ? 'HOME' : 'GYM';
+      document.getElementById('ex-sets-select').value = String(ex.setsCount || (Array.isArray(ex.completedSets) ? ex.completedSets.length : 3));
+      document.getElementById('ex-target-input').value = ex.target || '8-10 x 3';
+      document.getElementById('ex-latest-input').value = ex.lastStat || '';
+      document.getElementById('ex-note-input').value = ex.note || '';
+
+      switchAddSheetTab('custom');
+      var modal = document.getElementById('add-exercise-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /* Session history, PRs & stats */
+    function nz(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+    function e1rm(w, r) { return w > 0 && r > 0 ? w * (1 + r / 30) : 0; }
+    function fmtDate(iso) { return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }); }
+
+    function lastLog(name) {
+      for (var i = state.history.length - 1; i >= 0; i--) {
+        var h = state.history[i];
+        for (var j = 0; j < h.items.length; j++) {
+          var it = h.items[j];
+          if (it.name === name && (it.weight || it.reps)) {
+            return { weight: it.weight, reps: it.reps, text: (it.weight ? it.weight + ' kg' : 'BW') + ' x ' + it.reps + ' · ' + fmtDate(h.date) };
+          }
+        }
+      }
+      return null;
+    }
+
+    function finishSession() {
+      var day = getCurrentDay(), items = [], vol = 0, prs = [];
+      day.exercises.forEach(function (ex) {
+        var total = (ex.completedSets || []).length;
+        var done = (ex.completedSets || []).filter(Boolean).length;
+        var w = nz(ex.weightVal), r = nz(ex.repsVal);
+        if (!done && !w && !r) return;
+        var best = e1rm(w, r), prevBest = 0;
+        state.history.forEach(function (h) {
+          h.items.forEach(function (it) { if (it.name === ex.name) prevBest = Math.max(prevBest, e1rm(it.weight, it.reps)); });
+        });
+        if (best > 0 && prevBest > 0 && best > prevBest) prs.push(ex.name);
+        vol += w * r * done;
+        items.push({ name: ex.name, weight: w, reps: r, sets: done, setsTotal: total });
+      });
+      if (!items.length) { showToast('ยังไม่มีอะไรให้บันทึก — กรอกน้ำหนัก/ครั้ง หรือติ๊กเซ็ตก่อน'); return; }
+      state.history.push({ id: Date.now(), date: new Date().toISOString(), day: day.title, program: state.programName, volume: Math.round(vol), items: items });
+      if (state.history.length > 300) state.history = state.history.slice(-300);
+      day.exercises.forEach(function (ex) {
+        ex.completedSets = Array((ex.completedSets || []).length || ex.setsCount || 3).fill(false);
+        ex.weightVal = ex.env === 'HOME' ? '0' : '';
+        ex.repsVal = '';
+      });
+      persistState('จบเซสชันแล้ว');
+      renderTabsAndExercises();
+      showToast(prs.length ? '🏆 PR ใหม่: ' + prs.join(', ') : 'บันทึกเซสชันแล้ว · Volume ' + Math.round(vol) + ' kg');
+    }
+
+    var histEx = '';
+    function openHistorySheet() {
+      renderHistory();
+      var m = document.getElementById('history-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeHistorySheet() {
+      var m = document.getElementById('history-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function renderHistory() {
+      var H = state.history, el = document.getElementById('history-body');
+      if (!H.length) {
+        el.innerHTML = '<div class="rounded-2xl border border-dashed border-paper-lineStrong p-6 text-center text-xs text-ink-secondary">ยังไม่มีประวัติ — ซ้อมเสร็จกด "✓ จบเซสชัน" เพื่อบันทึก</div>';
+        return;
+      }
+      var wk = H.filter(function (h) { return new Date(h.date).getTime() > Date.now() - 7 * 864e5; }).length;
+      var tv = H.reduce(function (a, h) { return a + (h.volume || 0); }, 0);
+      var names = [];
+      H.forEach(function (h) { h.items.forEach(function (it) { if (names.indexOf(it.name) < 0) names.push(it.name); }); });
+      if (!histEx || names.indexOf(histEx) < 0) histEx = names[0];
+
+      var pts = [];
+      H.forEach(function (h) {
+        h.items.forEach(function (it) { if (it.name === histEx && e1rm(it.weight, it.reps) > 0) pts.push({ d: h.date, v: e1rm(it.weight, it.reps) }); });
+      });
+      var chart = '<p class="text-xs text-ink-secondary">ท่านี้ยังไม่มีข้อมูลน้ำหนัก x ครั้ง</p>';
+      if (pts.length) {
+        var W = 320, Ht = 110, min = Math.min.apply(null, pts.map(function (p) { return p.v; })), max = Math.max.apply(null, pts.map(function (p) { return p.v; }));
+        var span = (max - min) || 1;
+        var xy = pts.map(function (p, i) { return [pts.length === 1 ? W / 2 : 14 + i * (W - 28) / (pts.length - 1), Ht - 16 - (p.v - min) / span * (Ht - 34)]; });
+        chart = '<svg viewBox="0 0 ' + W + ' ' + Ht + '" class="w-full"><polyline fill="none" stroke="#D94E1F" stroke-width="2.5" points="' + xy.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"/>' +
+          xy.map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3.5" fill="#D94E1F"/>'; }).join('') + '</svg>' +
+          '<div class="flex justify-between text-[11px] font-bold text-ink-secondary tabular-nums"><span>' + fmtDate(pts[0].d) + ' · ' + pts[0].v.toFixed(1) + '</span><span>Best ' + max.toFixed(1) + ' kg</span><span>' + fmtDate(pts[pts.length - 1].d) + ' · ' + pts[pts.length - 1].v.toFixed(1) + '</span></div>';
+      }
+
+      var ms = {};
+      H.forEach(function (h) {
+        if (new Date(h.date).getTime() < Date.now() - 7 * 864e5) return;
+        h.items.forEach(function (it) { var m = libMuscleOf(it.name); if (m) ms[m] = (ms[m] || 0) + (it.sets || 0); });
+      });
+      var muscleBlock = Object.keys(ms).length
+        ? '<div class="space-y-1.5"><div class="text-xs font-extrabold text-ink-secondary">เซ็ตต่อกล้ามเนื้อ (7 วันล่าสุด · เป้าหมายทั่วไป 10-20)</div>' +
+          Object.keys(ms).sort(function (a, b) { return ms[b] - ms[a]; }).map(function (m) {
+            return '<div class="flex items-center gap-2 text-xs"><span class="w-24 shrink-0 font-bold text-ink-primary">' + MUSCLES[m] + '</span><div class="h-2.5 flex-1 rounded-full bg-paper-subtle"><div class="h-2.5 rounded-full bg-court" style="width:' + Math.min(100, ms[m] / 20 * 100) + '%"></div></div><span class="w-6 text-right font-bold tabular-nums">' + ms[m] + '</span></div>';
+          }).join('') + '</div>' : '';
+      var rows = H.slice(-15).reverse().map(function (h) {
+        return '<details class="rounded-xl border border-paper-line bg-paper-bg p-3"><summary class="flex cursor-pointer items-center justify-between gap-2 text-xs font-extrabold text-ink-primary"><span>' + fmtDate(h.date) + ' · ' + esc(h.day) + '</span><span class="tabular-nums text-ink-secondary">' + h.volume + ' kg</span></summary><ul class="mt-2 space-y-1 text-xs text-ink-secondary tabular-nums">' +
+          h.items.map(function (it) { return '<li>' + esc(it.name) + ' — ' + (it.weight ? it.weight + ' kg' : 'BW') + ' x ' + it.reps + ' · ' + it.sets + '/' + it.setsTotal + ' เซ็ต</li>'; }).join('') + '</ul></details>';
+      }).join('');
+
+      el.innerHTML =
+        '<div class="grid grid-cols-3 gap-2 text-center">' +
+          '<div class="rounded-xl bg-paper-subtle p-2.5"><div class="text-lg font-extrabold tabular-nums">' + H.length + '</div><div class="text-[11px] font-bold text-ink-secondary">เซสชันทั้งหมด</div></div>' +
+          '<div class="rounded-xl bg-paper-subtle p-2.5"><div class="text-lg font-extrabold tabular-nums">' + wk + '</div><div class="text-[11px] font-bold text-ink-secondary">7 วันล่าสุด</div></div>' +
+          '<div class="rounded-xl bg-paper-subtle p-2.5"><div class="text-lg font-extrabold tabular-nums">' + Math.round(tv / 1000 * 10) / 10 + 't</div><div class="text-[11px] font-bold text-ink-secondary">Volume รวม</div></div>' +
+        '</div>' +
+        muscleBlock + '<div class="space-y-2"><div class="text-xs font-extrabold text-ink-secondary">พัฒนาการ (e1RM ประมาณ)</div>' +
+          '<select onchange="histEx=this.value;renderHistory()" class="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold">' +
+          names.map(function (n) { return '<option value="' + esc(n) + '"' + (n === histEx ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' + chart + '</div>' +
+        '<div class="space-y-2"><div class="text-xs font-extrabold text-ink-secondary">เซสชันล่าสุด</div>' + rows + '</div>' +
+        '<button type="button" onclick="exportHistoryCsv()" class="tap-btn w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-xs font-bold text-ink-primary">ส่งออกประวัติ CSV</button>';
+    }
+
+    function exportHistoryCsv() {
+      var rows = [['date', 'program', 'day', 'exercise', 'weight_kg', 'reps', 'sets_done', 'sets_total', 'e1rm']];
+      state.history.forEach(function (h) {
+        h.items.forEach(function (it) { rows.push([h.date.slice(0, 10), h.program, h.day, it.name, it.weight, it.reps, it.sets, it.setsTotal, e1rm(it.weight, it.reps).toFixed(1)]); });
+      });
+      var csv = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'gym-history.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    /* Rest Timer */
+    var timerDuration = 90;
+    var timerRemaining = 90;
+    var timerActive = false;
+    var timerHandle = null;
+    var timerBarVisible = true;
+
+    function toggleTimerBar() {
+      timerBarVisible = !timerBarVisible;
+      var bar = document.getElementById('rest-timer-bar');
+      var main = document.getElementById('main-content');
+      if (bar) bar.classList.toggle('hidden', !timerBarVisible);
+      if (main) {
+        main.classList.toggle('safe-main', timerBarVisible);
+        main.classList.toggle('safe-main-no-timer', !timerBarVisible);
+      }
+    }
+
+    function fmtSec(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var mins = Math.floor(s / 60);
+      var rem = s % 60;
+      return (mins < 10 ? '0' : '') + mins + ':' + (rem < 10 ? '0' : '') + rem;
+    }
+
+    function renderTimer() {
+      var formatted = fmtSec(timerRemaining);
+      document.getElementById('timer-clock').textContent = formatted;
+      document.getElementById('header-timer-text').textContent = timerActive ? formatted : 'พัก';
+      document.getElementById('timer-toggle-btn').textContent = timerActive ? 'หยุด' : 'เริ่ม';
+
+      var presetBtns = document.querySelectorAll('.timer-preset-btn');
+      presetBtns.forEach(function (btn) {
+        var val = parseInt(btn.textContent, 10);
+        btn.className = val === timerDuration
+          ? 'timer-preset-btn rounded-lg border border-court bg-court-soft px-2 py-1 text-[11px] font-extrabold text-court tabular-nums'
+          : 'timer-preset-btn rounded-lg border border-paper-line bg-paper-bg px-2 py-1 text-[11px] font-bold text-ink-secondary tabular-nums hover:border-court';
+      });
+    }
+
+    function selectTimerDuration(sec) {
+      stopTimerHandle();
+      timerDuration = sec;
+      timerRemaining = sec;
+      var customEl = document.getElementById('timer-custom-sec');
+      if (customEl) customEl.value = '';
+      renderTimer();
+    }
+
+    function applyCustomTimerSec(val) {
+      var n = parseInt(val, 10);
+      if (Number.isNaN(n) || n < 5 || n > 600) return;
+      stopTimerHandle();
+      timerDuration = n;
+      timerRemaining = n;
+      renderTimer();
+      showToast('ตั้งเวลาพัก ' + n + ' วิ');
+    }
+
+    function stopTimerHandle() {
+      timerActive = false;
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function toggleTimerCountdown() {
+      if (timerActive) {
+        stopTimerHandle();
+        renderTimer();
+        return;
+      }
+      if (timerRemaining <= 0) timerRemaining = timerDuration;
+      timerActive = true;
+      renderTimer();
+
+      timerHandle = setInterval(function () {
+        timerRemaining -= 1;
+        if (timerRemaining <= 0) {
+          timerRemaining = 0;
+          stopTimerHandle();
+          beepDone();
+          showToast('ครบเวลาพักแล้ว!');
+        }
+        renderTimer();
+      }, 1000);
+    }
+
+    function resetTimerCountdown() {
+      stopTimerHandle();
+      timerRemaining = timerDuration;
+      renderTimer();
+    }
+
+    function beepDone() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = new Ctx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(784, ctx.currentTime);
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    /* Utility Sheet (Export / Import / Reset Current Mode) */
+    function openUtilitySheet() {
+      document.getElementById('reset-mode-desc').textContent =
+        'คืนค่าท่าในโหมด ' + state.mode.toUpperCase() + ' กลับตามโปรแกรมที่เลือก';
+      resetModeConfirmSlot();
+      var modal = document.getElementById('utility-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUtilitySheet() {
+      var modal = document.getElementById('utility-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function exportJsonFile() {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'hoopslift-' + state.mode + '-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ดาวน์โหลดไฟล์ JSON แล้ว');
+      } catch (e) {
+        showToast('ดาวน์โหลดไม่สำเร็จ');
+      }
+    }
+
+    function copyJsonBackup() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = JSON.stringify(state, null, 2);
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(ok ? 'ก๊อป JSON ลงคลิปบอร์ดแล้ว' : 'ก๊อปไม่สำเร็จ');
+      } catch (e) {
+        showToast('ก๊อปไม่สำเร็จ');
+      }
+    }
+
+    function applyJsonString(raw) {
+      try {
+        var parsed = JSON.parse(raw);
+        if (!parsed || !parsed.workouts || (!Array.isArray(parsed.workouts.gym) && !Array.isArray(parsed.workouts.home))) {
+          showToast('รูปแบบ JSON ไม่ถูกต้อง');
+          return;
+        }
+        var def = createDefaultState();
+        state = {
+          programId: typeof parsed.programId === 'string' ? parsed.programId : 'imported_custom',
+          programName: typeof parsed.programName === 'string' && parsed.programName.trim() ? parsed.programName.trim() : 'Custom JSON Plan',
+          mode: 'gym',
+          activeDayId: typeof parsed.activeDayId === 'string' ? parsed.activeDayId : def.activeDayId,
+          editRoutineMode: false,
+          weightDrawerOpen: Boolean(parsed.weightDrawerOpen),
+          baselineWeightKg: Number(parsed.baselineWeightKg) > 0 ? Number(parsed.baselineWeightKg) : 60.0,
+          weeklyWeights: Array.isArray(parsed.weeklyWeights) && parsed.weeklyWeights.length ? parsed.weeklyWeights : def.weeklyWeights,
+          quickWeights: Array.isArray(parsed.quickWeights) ? parsed.quickWeights : [],
+          scheduleNote: typeof parsed.scheduleNote === 'string' ? parsed.scheduleNote : DEFAULT_SCHEDULE_TEXT,
+          history: cleanHistory(parsed.history),
+          workouts: {
+            gym: sanitizeDays(parsed.workouts.gym, def.workouts.gym),
+            home: sanitizeDays(parsed.workouts.home, def.workouts.home)
+          }
+        };
+        persistState('กู้คืนข้อมูลจาก JSON แล้ว');
+        renderAll();
+        closeUtilitySheet();
+        showToast('กู้คืนข้อมูลเรียบร้อย');
+      } catch (e) {
+        showToast('อ่าน JSON ไม่ได้ ตรวจสอบข้อความอีกครั้ง');
+      }
+    }
+
+    function onJsonFileSelected(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        applyJsonString(String((e.target && e.target.result) || ''));
+        ev.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function onJsonPasteImport() {
+      var area = document.getElementById('json-paste-area');
+      if (!area || !area.value.trim()) {
+        showToast('วางโค้ด JSON ก่อนกดกู้คืน');
+        return;
+      }
+      applyJsonString(area.value.trim());
+    }
+
+    function resetModeConfirmSlot() {
+      document.getElementById('reset-action-slot').innerHTML =
+        '<button type="button" onclick="promptResetMode()" class="tap-btn rounded-xl border border-red-300 bg-white px-4 text-xs font-extrabold text-red-700 hover:bg-red-100/60">รีเซ็ตโหมดนี้</button>';
+    }
+
+    function promptResetMode() {
+      document.getElementById('reset-action-slot').innerHTML =
+        '<button type="button" onclick="executeResetMode()" class="tap-btn rounded-xl bg-red-700 px-4 text-xs font-extrabold text-white">ยืนยันรีเซ็ต ' + esc(state.mode.toUpperCase()) + '</button>' +
+        '<button type="button" onclick="resetModeConfirmSlot()" class="tap-btn rounded-xl border border-paper-lineStrong bg-white px-3 text-xs font-bold text-ink-secondary">ยกเลิก</button>';
+    }
+
+    function executeResetMode() {
+      if (!PROGRAM_TEMPLATES[state.programId]) {
+        getModeDays().forEach(function (d) {
+          d.exercises.forEach(function (ex) {
+            ex.weightVal = ex.env === 'HOME' ? '0' : '';
+            ex.repsVal = '';
+            ex.lastStat = '';
+            ex.completedSets = Array((ex.completedSets || []).length || ex.setsCount || 3).fill(false);
+          });
+        });
+        persistState('ล้างค่าที่จดในโหมดนี้แล้ว');
+        renderAll();
+        closeUtilitySheet();
+        showToast('ล้างค่าที่จดไว้แล้ว (โครงตารางยังอยู่)');
+        return;
+      }
+      var tpl = PROGRAM_TEMPLATES[state.programId];
+      if (state.mode === 'home') {
+        state.workouts.home = tpl.home.map(function (d) {
+          return {
+            id: d.id,
+            code: d.code,
+            tabLabel: d.tabLabel,
+            title: d.title,
+            focus: d.focus,
+            exercises: makeDayExercises(d.exercises)
+          };
+        });
+      } else {
+        state.workouts.gym = tpl.gym.map(function (d) {
+          return {
+            id: d.id,
+            code: d.code,
+            tabLabel: d.tabLabel,
+            title: d.title,
+            focus: d.focus,
+            exercises: makeDayExercises(d.exercises)
+          };
+        });
+      }
+      persistState('รีเซ็ตโหมด ' + state.mode.toUpperCase() + ' แล้ว');
+      renderTabsAndExercises();
+      closeUtilitySheet();
+      showToast('รีเซ็ตโหมด ' + state.mode.toUpperCase() + ' แล้ว');
+    }
+
+    /* Manifest & Boot */
+    function initManifest() {
+      try {
+        var el = document.getElementById('pwa-manifest');
+        if (!el) return;
+        var manifest = {
+          name: 'HoopsLift 4-Day',
+          short_name: 'HoopsLift',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#F6F5F0',
+          theme_color: '#F6F5F0',
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23161615'/%3E%3Ccircle cx='96' cy='96' r='62' fill='none' stroke='%23D94E1F' stroke-width='10'/%3E%3Cpath d='M34 96h124M96 34v124M46 50c22 18 22 74 0 92M146 50c-22 18-22 74 0 92' stroke='%23D94E1F' stroke-width='8' fill='none'/%3E%3C/svg%3E",
+              sizes: '192x192',
+              type: 'image/svg+xml'
+            }
+          ]
+        };
+        el.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+      } catch (e) {
+        // Ignore manifest errors in sandboxed iframes
+      }
+    }
+
+    function renderAll() {
+      renderModeSwitcher();
+      renderSetupAndMainVisibility();
+      renderWeightSection();
+      renderTabsAndExercises();
+      renderTimer();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initManifest();
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      renderAll();
+    });
+  </script>
+</body>
+</html>
