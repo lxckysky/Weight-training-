@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+html,
+body {
+  background-color: #f6f5f0;
+  color: #161615;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Minimum 44px touch targets for iOS / iPhone ergonomics */
+.tap-btn {
+  min-height: 44px;
+  transition: transform 110ms ease, background-color 140ms ease,
+    border-color 140ms ease, color 140ms ease;
+}
+
+.tap-btn:active {
+  transform: scale(0.975);
+}
+
+/* Prevent iOS Safari auto-zoom on input focus */
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="datetime-local"],
+textarea,
+select {
+  font-size: 16px;
+}
+
+.safe-header {
+  padding-top: calc(10px + var(--safe-top));
+  padding-right: var(--safe-right);
+  padding-left: var(--safe-left);
+}
+
+.safe-main {
+  padding-bottom: calc(108px + var(--safe-bottom));
+  padding-right: calc(16px + var(--safe-right));
+  padding-left: calc(16px + var(--safe-left));
+}
+
+.safe-main-with-timer {
+  padding-bottom: calc(184px + var(--safe-bottom));
+  padding-right: calc(16px + var(--safe-right));
+  padding-left: calc(16px + var(--safe-left));
+}
+
+.safe-dock {
+  padding-bottom: calc(8px + var(--safe-bottom));
+  padding-right: calc(12px + var(--safe-right));
+  padding-left: calc(12px + var(--safe-left));
+}
+
+.timer-above-nav {
+  bottom: calc(66px + var(--safe-bottom));
+  padding-right: calc(16px + var(--safe-right));
+  padding-left: calc(16px + var(--safe-left));
+}
+
+.safe-modal {
+  padding-bottom: calc(24px + var(--safe-bottom));
+  padding-right: calc(20px + var(--safe-right));
+  padding-left: calc(20px + var(--safe-left));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-btn {
+    transition: none;
+  }
+  .tap-btn:active {
+    transform: none;
+  }
+}
