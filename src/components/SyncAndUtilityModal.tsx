@@ -396,6 +396,11 @@ export function SyncAndUtilityModal({
                     <div className="mt-0.5 text-base font-extrabold text-ink-primary">
                       {state.syncMeta.roomKey}
                     </div>
+                    <div className="text-[11px] font-semibold text-emerald-800">
+                      {state.syncMeta.sessionToken || !state.syncMeta.hasPin
+                        ? "จำการล็อกอินค้างไว้แล้ว · Auto-Sync เปิดใช้งานอัตโนมัติ"
+                        : "กรุณากรอก PIN เพื่อเข้าใช้งานช่อง"}
+                    </div>
                     <div className="text-[11px] text-ink-secondary tabular-nums">
                       ซิงก์ล่าสุด:{" "}
                       {formatDateTimeTh(state.syncMeta.lastSyncedAt)}
@@ -415,13 +420,13 @@ export function SyncAndUtilityModal({
                   </button>
                 </div>
 
-                {state.syncMeta.hasPin && (
+                {state.syncMeta.hasPin && !state.syncMeta.sessionToken && (
                   <div>
                     <label
                       htmlFor="active-channel-pin"
                       className="mb-1 block text-[11px] font-bold text-ink-secondary"
                     >
-                      รหัส PIN ของช่องนี้ (ใช้ยืนยันเวลาอัปโหลด/ดึงข้อมูล)
+                      รหัส PIN ของช่องนี้ (กรอกครั้งเดียว ระบบจะจำไว้ให้)
                     </label>
                     <input
                       id="active-channel-pin"

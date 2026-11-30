@@ -341,6 +341,10 @@ export function sanitizeFullState(raw: unknown): WatWeightState {
       roomId: typeof rawSync.roomId === "string" ? rawSync.roomId : undefined,
       roomKey: typeof rawSync.roomKey === "string" ? rawSync.roomKey : "",
       hasPin: Boolean(rawSync.hasPin),
+      sessionToken:
+        typeof rawSync.sessionToken === "string"
+          ? rawSync.sessionToken
+          : undefined,
       lastSyncedAt:
         typeof rawSync.lastSyncedAt === "string" ? rawSync.lastSyncedAt : null,
       lastModifiedAt:

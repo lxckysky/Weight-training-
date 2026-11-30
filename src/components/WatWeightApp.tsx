@@ -103,6 +103,15 @@ export function WatWeightApp() {
   const [timerActive, setTimerActive] = useState(false);
   const timerEndAtRef = useRef<number | null>(null);
 
+  // Cloud Auto-Sync state
+  const [syncStatus, setSyncStatus] = useState<
+    "idle" | "syncing" | "synced" | "offline" | "conflict"
+  >("idle");
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const syncInFlightRef = useRef(false);
+  const lastAutoPullRef = useRef(0);
+
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -782,6 +791,7 @@ export function WatWeightApp() {
   };
 
   const handleDisconnectChannel = () => {
+    setSyncStatus("idle");
     updateState((prev) => ({
       ...prev,
       syncMeta: {
@@ -789,6 +799,7 @@ export function WatWeightApp() {
         roomId: undefined,
         roomKey: "",
         hasPin: false,
+        sessionToken: undefined,
         lastSyncedAt: null,
       },
     }));
@@ -805,10 +816,16 @@ export function WatWeightApp() {
     pin: string;
   }): Promise<boolean> => {
     try {
+      setSyncStatus("syncing");
       const res = await fetch("/api/sync/pull", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomId, roomKey, pin }),
+        body: JSON.stringify({
+          roomId,
+          roomKey,
+          pin,
+          sessionToken: stateRef.current.syncMeta.sessionToken,
+        }),
       });
       const data = (await res.json()) as {
         ok: boolean;
@@ -818,13 +835,16 @@ export function WatWeightApp() {
         payload?: unknown;
         updatedAt?: string;
         hasPin?: boolean;
+        sessionToken?: string;
       };
       if (!res.ok || !data.ok || !data.payload) {
+        setSyncStatus("idle");
         showToast(data.message || "ดึงข้อมูลจากช่องไม่สำเร็จ");
         return false;
       }
 
       const sanitized = sanitizeFullState(data.payload);
+      const syncedAt = data.updatedAt || new Date().toISOString();
       setState({
         ...sanitized,
         showProgramSetup: false,
@@ -832,13 +852,16 @@ export function WatWeightApp() {
           roomId: data.roomId || roomId,
           roomKey: data.roomName || roomKey.trim(),
           hasPin: Boolean(data.hasPin),
-          lastSyncedAt: data.updatedAt || new Date().toISOString(),
-          lastModifiedAt: data.updatedAt || new Date().toISOString(),
+          sessionToken: data.sessionToken,
+          lastSyncedAt: syncedAt,
+          lastModifiedAt: syncedAt,
         },
       });
+      setSyncStatus("synced");
       showToast(`เข้าช่อง "${data.roomName || roomKey}" และโหลดข้อมูลแล้ว`);
       return true;
     } catch {
+      setSyncStatus("offline");
       showToast("เชื่อมต่อคลาวด์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
       return false;
     }
@@ -864,6 +887,8 @@ export function WatWeightApp() {
     cloudUpdatedAt?: string;
   }> => {
     try {
+      setSyncStatus("syncing");
+      const currentState = stateRef.current;
       const res = await fetch("/api/sync/push", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -871,10 +896,14 @@ export function WatWeightApp() {
           roomId,
           roomKey,
           pin,
+          sessionToken: createOnly ? undefined : currentState.syncMeta.sessionToken,
           newPin: newPin || undefined,
           createOnly,
-          payload: state,
-          expectedUpdatedAt: state.syncMeta.lastSyncedAt,
+          payload: {
+            ...currentState,
+            syncMeta: { ...currentState.syncMeta, sessionToken: undefined },
+          },
+          expectedUpdatedAt: currentState.syncMeta.lastSyncedAt,
           forceOverwrite,
         }),
       });
@@ -886,10 +915,12 @@ export function WatWeightApp() {
         message?: string;
         updatedAt?: string;
         hasPin?: boolean;
+        sessionToken?: string;
         cloudUpdatedAt?: string;
       };
 
       if (res.status === 409 && data.code === "CONFLICT") {
+        setSyncStatus("conflict");
         return {
           ok: false,
           conflict: true,
@@ -898,27 +929,250 @@ export function WatWeightApp() {
       }
 
       if (!res.ok || !data.ok) {
+        setSyncStatus("idle");
         showToast(data.message || "บันทึกขึ้นช่องไม่สำเร็จ");
         return { ok: false };
       }
 
+      const syncedAt = data.updatedAt || new Date().toISOString();
       setState((prev) => ({
         ...prev,
         syncMeta: {
           roomId: data.roomId || roomId,
           roomKey: data.roomName || roomKey.trim(),
           hasPin: Boolean(data.hasPin),
-          lastSyncedAt: data.updatedAt || new Date().toISOString(),
-          lastModifiedAt: data.updatedAt || new Date().toISOString(),
+          sessionToken: data.sessionToken || prev.syncMeta.sessionToken,
+          lastSyncedAt: syncedAt,
+          lastModifiedAt: syncedAt,
         },
       }));
+      setSyncStatus("synced");
       showToast(`เซฟข้อมูลขึ้นช่อง "${data.roomName || roomKey}" แล้ว`);
       return { ok: true };
     } catch {
+      setSyncStatus("offline");
       showToast("เชื่อมต่อคลาวด์ไม่สำเร็จ");
       return { ok: false };
     }
   };
+
+  // Auto-Pull on app open / focus when connected to a channel
+  const runAutoPullCheck = useCallback(async () => {
+    if (!hydrated || syncInFlightRef.current) return;
+    const s = stateRef.current;
+    if (!s.syncMeta.roomKey) return;
+    if (s.syncMeta.hasPin && !s.syncMeta.sessionToken) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setSyncStatus("offline");
+      return;
+    }
+
+    const modMs = new Date(s.syncMeta.lastModifiedAt).getTime();
+    const syncMs = s.syncMeta.lastSyncedAt
+      ? new Date(s.syncMeta.lastSyncedAt).getTime()
+      : 0;
+    if (modMs > syncMs + 500) return;
+
+    const now = Date.now();
+    if (now - lastAutoPullRef.current < 15_000) return;
+    lastAutoPullRef.current = now;
+
+    syncInFlightRef.current = true;
+    try {
+      const res = await fetch("/api/sync/pull", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomId: s.syncMeta.roomId,
+          roomKey: s.syncMeta.roomKey,
+          sessionToken: s.syncMeta.sessionToken,
+          knownUpdatedAt: s.syncMeta.lastSyncedAt,
+        }),
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        upToDate?: boolean;
+        roomId?: string;
+        roomName?: string;
+        payload?: unknown;
+        updatedAt?: string;
+        hasPin?: boolean;
+        sessionToken?: string;
+      };
+      if (!data.ok) return;
+
+      if (data.upToDate) {
+        setSyncStatus("synced");
+        return;
+      }
+
+      if (data.payload) {
+        // Re-check local dirty right before applying remote payload
+        const latestLocal = stateRef.current;
+        const latestMod = new Date(
+          latestLocal.syncMeta.lastModifiedAt
+        ).getTime();
+        const latestSync = latestLocal.syncMeta.lastSyncedAt
+          ? new Date(latestLocal.syncMeta.lastSyncedAt).getTime()
+          : 0;
+        if (latestMod > latestSync + 500) {
+          setSyncStatus("conflict");
+          return;
+        }
+
+        const sanitized = sanitizeFullState(data.payload);
+        const syncedAt = data.updatedAt || new Date().toISOString();
+        setState({
+          ...sanitized,
+          showProgramSetup: false,
+          syncMeta: {
+            roomId: data.roomId || latestLocal.syncMeta.roomId,
+            roomKey: data.roomName || latestLocal.syncMeta.roomKey,
+            hasPin: Boolean(data.hasPin),
+            sessionToken:
+              data.sessionToken || latestLocal.syncMeta.sessionToken,
+            lastSyncedAt: syncedAt,
+            lastModifiedAt: syncedAt,
+          },
+        });
+        setSyncStatus("synced");
+        showToast("ดึงข้อมูลล่าสุดจากช่องอัตโนมัติแล้ว");
+      }
+    } catch {
+      setSyncStatus("offline");
+    } finally {
+      syncInFlightRef.current = false;
+    }
+  }, [hydrated, showToast]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    runAutoPullCheck();
+    const onFocus = () => runAutoPullCheck();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [hydrated, runAutoPullCheck]);
+
+  // Smart Debounced Auto-Push (3s after last edit)
+  useEffect(() => {
+    if (!hydrated) return;
+    const { roomKey, hasPin, sessionToken, lastModifiedAt, lastSyncedAt } =
+      state.syncMeta;
+    if (!roomKey) {
+      setSyncStatus("idle");
+      return;
+    }
+    if (hasPin && !sessionToken) return;
+
+    const modMs = new Date(lastModifiedAt).getTime();
+    const syncMs = lastSyncedAt ? new Date(lastSyncedAt).getTime() : 0;
+    if (modMs <= syncMs + 500) {
+      setSyncStatus((prev) => (prev === "conflict" ? prev : "synced"));
+      return;
+    }
+
+    const pushNow = async () => {
+      if (syncInFlightRef.current) return;
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setSyncStatus("offline");
+        return;
+      }
+
+      const snap = stateRef.current;
+      if (!snap.syncMeta.roomKey) return;
+      if (snap.syncMeta.hasPin && !snap.syncMeta.sessionToken) return;
+
+      syncInFlightRef.current = true;
+      setSyncStatus("syncing");
+      try {
+        const res = await fetch("/api/sync/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            roomId: snap.syncMeta.roomId,
+            roomKey: snap.syncMeta.roomKey,
+            sessionToken: snap.syncMeta.sessionToken,
+            payload: {
+              ...snap,
+              syncMeta: { ...snap.syncMeta, sessionToken: undefined },
+            },
+            expectedUpdatedAt: snap.syncMeta.lastSyncedAt,
+            forceOverwrite: false,
+          }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          code?: string;
+          roomId?: string;
+          roomName?: string;
+          updatedAt?: string;
+          hasPin?: boolean;
+          sessionToken?: string;
+        };
+
+        if (res.status === 409 && data.code === "CONFLICT") {
+          setSyncStatus("conflict");
+          showToast("พบข้อมูลใหม่กว่าบนคลาวด์ กดที่ช่องซิงก์เพื่อเลือก");
+          return;
+        }
+
+        if (res.ok && data.ok) {
+          const syncedAt = data.updatedAt || new Date().toISOString();
+          setState((prev) => {
+            const editedDuringSync =
+              new Date(prev.syncMeta.lastModifiedAt).getTime() >
+              new Date(snap.syncMeta.lastModifiedAt).getTime();
+            return {
+              ...prev,
+              syncMeta: {
+                ...prev.syncMeta,
+                roomId: data.roomId || prev.syncMeta.roomId,
+                roomKey: data.roomName || prev.syncMeta.roomKey,
+                hasPin: Boolean(data.hasPin),
+                sessionToken: data.sessionToken || prev.syncMeta.sessionToken,
+                lastSyncedAt: syncedAt,
+                lastModifiedAt: editedDuringSync
+                  ? prev.syncMeta.lastModifiedAt
+                  : syncedAt,
+              },
+            };
+          });
+          setSyncStatus("synced");
+        } else if (res.status === 401) {
+          // Session token invalidated (e.g., PIN changed)
+          setState((prev) => ({
+            ...prev,
+            syncMeta: { ...prev.syncMeta, sessionToken: undefined },
+          }));
+          setSyncStatus("idle");
+        }
+      } catch {
+        setSyncStatus("offline");
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    };
+
+    const timer = setTimeout(pushNow, 3000);
+    window.addEventListener("online", pushNow);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("online", pushNow);
+    };
+  }, [
+    hydrated,
+    state.syncMeta.lastModifiedAt,
+    state.syncMeta.lastSyncedAt,
+    state.syncMeta.roomKey,
+    state.syncMeta.hasPin,
+    state.syncMeta.sessionToken,
+    showToast,
+  ]);
 
   const handleResetCurrentProgram = () => {
     const tpl = getProgramTemplateById(state.programId);
@@ -1002,15 +1256,26 @@ export function WatWeightApp() {
               type="button"
               onClick={() => setUtilityOpen(true)}
               className={`tap-btn inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold ${
-                state.syncMeta.roomKey
-                  ? "border-emerald-700/35 bg-emerald-50 text-emerald-800"
-                  : "border-paper-lineStrong bg-paper-card text-ink-primary hover:border-court"
+                syncStatus === "conflict"
+                  ? "border-amber-400 bg-amber-50 text-amber-900"
+                  : state.syncMeta.roomKey
+                    ? "border-emerald-700/35 bg-emerald-50 text-emerald-800"
+                    : "border-paper-lineStrong bg-paper-card text-ink-primary hover:border-court"
               }`}
               aria-label="เลือกช่องซิงก์คลาวด์และตั้งค่า"
             >
-              <Cloud className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="max-w-[90px] truncate">
-                {state.syncMeta.roomKey || "ซิงก์ช่อง"}
+              <Cloud
+                className={`h-4 w-4 shrink-0 ${
+                  syncStatus === "syncing" ? "animate-pulse" : ""
+                }`}
+                aria-hidden="true"
+              />
+              <span className="max-w-[96px] truncate">
+                {syncStatus === "syncing"
+                  ? "กำลังซิงก์..."
+                  : syncStatus === "conflict"
+                    ? "ข้อมูลชนกัน"
+                    : state.syncMeta.roomKey || "ซิงก์ช่อง"}
               </span>
             </button>
           </div>

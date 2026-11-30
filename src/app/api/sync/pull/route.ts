@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import {
+  createChannelSessionToken,
   getSupabaseAdmin,
   hashRoomKey,
   normalizeRoomKey,
   ROOM_TABLE,
+  verifyChannelSessionToken,
   verifyPin,
 } from "@/lib/supabaseServer";
 
@@ -11,6 +13,8 @@ interface PullBody {
   roomKey?: string;
   roomId?: string;
   pin?: string;
+  sessionToken?: string;
+  knownUpdatedAt?: string | null;
 }
 
 export async function POST(request: Request) {
@@ -74,36 +78,67 @@ export async function POST(request: Request) {
     }
 
     if (data.pin_hash) {
+      const token =
+        typeof body.sessionToken === "string" ? body.sessionToken.trim() : "";
       const pin = typeof body.pin === "string" ? body.pin.trim() : "";
-      if (!pin) {
-        return NextResponse.json(
-          {
-            ok: false,
-            code: "PIN_REQUIRED",
-            message: "ช่องนี้ล็อก PIN ไว้ กรุณากรอกรหัส PIN",
-          },
-          { status: 401 }
-        );
+      const tokenValid =
+        token.length > 0 &&
+        verifyChannelSessionToken(token, roomHash, data.pin_hash);
+
+      if (!tokenValid) {
+        if (!pin) {
+          return NextResponse.json(
+            {
+              ok: false,
+              code: "PIN_REQUIRED",
+              message: "ช่องนี้ล็อก PIN ไว้ กรุณากรอกรหัส PIN",
+            },
+            { status: 401 }
+          );
+        }
+        if (!verifyPin(pin, roomHash, data.pin_hash)) {
+          return NextResponse.json(
+            {
+              ok: false,
+              code: "INVALID_PIN",
+              message: "รหัส PIN ไม่ถูกต้อง",
+            },
+            { status: 401 }
+          );
+        }
       }
-      if (!verifyPin(pin, roomHash, data.pin_hash)) {
-        return NextResponse.json(
-          {
-            ok: false,
-            code: "INVALID_PIN",
-            message: "รหัส PIN ไม่ถูกต้อง",
-          },
-          { status: 401 }
-        );
+    }
+
+    const sessionToken = createChannelSessionToken(
+      roomHash,
+      data.pin_hash ?? null
+    );
+
+    if (body.knownUpdatedAt) {
+      const cloudMs = new Date(data.updated_at).getTime();
+      const knownMs = new Date(body.knownUpdatedAt).getTime();
+      if (Number.isFinite(knownMs) && cloudMs <= knownMs + 500) {
+        return NextResponse.json({
+          ok: true,
+          upToDate: true,
+          roomId: data.room_hash,
+          roomName: data.display_name || rawKey.trim(),
+          updatedAt: data.updated_at,
+          hasPin: Boolean(data.pin_hash),
+          sessionToken,
+        });
       }
     }
 
     return NextResponse.json({
       ok: true,
+      upToDate: false,
       roomId: data.room_hash,
       roomName: data.display_name || rawKey.trim(),
       payload: data.payload_json,
       updatedAt: data.updated_at,
       hasPin: Boolean(data.pin_hash),
+      sessionToken,
     });
   } catch {
     return NextResponse.json(

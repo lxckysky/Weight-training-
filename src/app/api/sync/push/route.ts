@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import {
+  createChannelSessionToken,
   getSupabaseAdmin,
   hashPin,
   hashRoomKey,
   normalizeRoomKey,
   ROOM_TABLE,
+  verifyChannelSessionToken,
   verifyPin,
 } from "@/lib/supabaseServer";
 
@@ -12,6 +14,7 @@ interface PushBody {
   roomKey?: string;
   roomId?: string;
   pin?: string;
+  sessionToken?: string;
   newPin?: string;
   clearPin?: boolean;
   createOnly?: boolean;
@@ -109,28 +112,36 @@ export async function POST(request: Request) {
     }
 
     const pin = typeof body.pin === "string" ? body.pin.trim() : "";
+    const token =
+      typeof body.sessionToken === "string" ? body.sessionToken.trim() : "";
 
     if (existing) {
       if (existing.pin_hash) {
-        if (!pin) {
-          return NextResponse.json(
-            {
-              ok: false,
-              code: "PIN_REQUIRED",
-              message: "ช่องนี้ล็อก PIN ไว้ กรุณากรอก PIN เพื่อบันทึกทับ",
-            },
-            { status: 401 }
-          );
-        }
-        if (!verifyPin(pin, roomHash, existing.pin_hash)) {
-          return NextResponse.json(
-            {
-              ok: false,
-              code: "INVALID_PIN",
-              message: "รหัส PIN ไม่ถูกต้อง",
-            },
-            { status: 401 }
-          );
+        const tokenValid =
+          token.length > 0 &&
+          verifyChannelSessionToken(token, roomHash, existing.pin_hash);
+
+        if (!tokenValid) {
+          if (!pin) {
+            return NextResponse.json(
+              {
+                ok: false,
+                code: "PIN_REQUIRED",
+                message: "ช่องนี้ล็อก PIN ไว้ กรุณากรอก PIN เพื่อบันทึกทับ",
+              },
+              { status: 401 }
+            );
+          }
+          if (!verifyPin(pin, roomHash, existing.pin_hash)) {
+            return NextResponse.json(
+              {
+                ok: false,
+                code: "INVALID_PIN",
+                message: "รหัส PIN ไม่ถูกต้อง",
+              },
+              { status: 401 }
+            );
+          }
         }
       }
 
@@ -187,12 +198,15 @@ export async function POST(request: Request) {
       );
     }
 
+    const nextSessionToken = createChannelSessionToken(roomHash, nextPinHash);
+
     return NextResponse.json({
       ok: true,
       roomId: roomHash,
       roomName: displayName,
       updatedAt: nowIso,
       hasPin: Boolean(nextPinHash),
+      sessionToken: nextSessionToken,
     });
   } catch {
     return NextResponse.json(

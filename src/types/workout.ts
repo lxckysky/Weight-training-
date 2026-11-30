@@ -102,6 +102,7 @@ export interface SyncMeta {
   roomId?: string;
   roomKey: string;
   hasPin: boolean;
+  sessionToken?: string;
   lastSyncedAt: string | null;
   lastModifiedAt: string;
 }

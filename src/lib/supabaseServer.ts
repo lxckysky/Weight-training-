@@ -57,4 +57,28 @@ export function verifyPin(
   return crypto.timingSafeEqual(a, b);
 }
 
+export function createChannelSessionToken(
+  roomHash: string,
+  pinHash: string | null
+): string {
+  const secret =
+    process.env.WAT_WEIGHT_SYNC_SECRET?.trim() || "wat-weight-room-salt-v1";
+  return crypto
+    .createHmac("sha256", secret)
+    .update(`session:${roomHash}:${pinHash || "open"}`)
+    .digest("hex");
+}
+
+export function verifyChannelSessionToken(
+  token: string,
+  roomHash: string,
+  pinHash: string | null
+): boolean {
+  const expected = createChannelSessionToken(roomHash, pinHash);
+  const a = Buffer.from(token.trim(), "hex");
+  const b = Buffer.from(expected, "hex");
+  if (a.length !== b.length || a.length === 0) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 export { ROOM_TABLE };
