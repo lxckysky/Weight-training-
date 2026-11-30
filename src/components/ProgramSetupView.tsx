@@ -6,18 +6,23 @@ import {
   ChevronUp,
   Copy,
   FileUp,
+  FolderHeart,
   Plus,
   Sparkles,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { useState } from "react";
 import { AppFooter } from "@/components/AppFooter";
 import { PROGRAM_TEMPLATES } from "@/data/programs";
 import { AI_JSON_EXAMPLE, AI_PROMPT_TEMPLATE } from "@/lib/workoutHelpers";
-import type { ProgramTemplate } from "@/types/workout";
+import type { ProgramTemplate, SavedProgram } from "@/types/workout";
 
 interface ProgramSetupViewProps {
   currentProgramId: string;
+  savedPrograms: SavedProgram[];
+  onSelectSavedProgram: (program: SavedProgram) => void;
+  onDeleteSavedProgram: (programId: string) => void;
   onSelectTemplate: (template: ProgramTemplate) => void;
   onCreateCustomProgram: (payload: {
     name: string;
@@ -30,6 +35,9 @@ interface ProgramSetupViewProps {
 
 export function ProgramSetupView({
   currentProgramId,
+  savedPrograms,
+  onSelectSavedProgram,
+  onDeleteSavedProgram,
   onSelectTemplate,
   onCreateCustomProgram,
   onImportJsonText,
@@ -89,35 +97,107 @@ export function ProgramSetupView({
 
   return (
     <section className="safe-main mx-auto max-w-2xl space-y-4 pt-4">
-      {/* Intro */}
-      <div className="rounded-2xl border border-paper-line bg-paper-card p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">
-        <div>
-          <span className="rounded-md bg-court-soft px-2 py-0.5 text-[11px] font-extrabold text-court">
-            PROGRAMS
-          </span>
-          <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-ink-primary">
-            เลือกโปรแกรม · สร้างตารางเอง · นำเข้าจาก AI
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-secondary">
-            เริ่มจากโปรแกรมแนะนำ (Jaokun / Gym / Home Bodyweight)
-            หรือออกแบบตารางเองและนำเข้าจาก AI JSON ได้ทันที
-          </p>
-        </div>
-
-        {/* Custom Program Builder */}
-        <form
-          onSubmit={handleCreateSubmit}
-          className="mt-4 space-y-3 rounded-2xl border border-paper-lineStrong bg-paper-bg p-3.5"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-ink-primary">
-              สร้างตารางโปรแกรมด้วยตัวเอง
-            </span>
-            <span className="text-[11px] font-bold text-court">
-              CUSTOM BUILDER
+      {/* My Saved Programs */}
+      {savedPrograms.length > 0 && (
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-secondary">
+              <FolderHeart className="h-3.5 w-3.5 text-court" />
+              <span>โปรแกรมของฉัน ({savedPrograms.length})</span>
+            </h3>
+            <span className="text-[11px] font-bold text-ink-muted">
+              สลับใช้ได้โดยไม่ทับตารางเดิม
             </span>
           </div>
 
+          <div className="space-y-2">
+            {savedPrograms.map((prog) => {
+              const isCurrent = prog.id === currentProgramId;
+              const totalEx = prog.days.reduce(
+                (acc, d) => acc + d.exercises.length,
+                0
+              );
+              return (
+                <div
+                  key={prog.id}
+                  className={`flex items-center justify-between gap-2 rounded-2xl border p-3.5 shadow-[0_1px_2px_rgba(22,22,21,0.04)] ${
+                    isCurrent
+                      ? "border-court bg-court-soft/30"
+                      : "border-paper-line bg-paper-card"
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate text-sm font-extrabold text-ink-primary">
+                        {prog.name}
+                      </span>
+                      <span className="rounded-md bg-paper-subtle px-2 py-0.5 text-[11px] font-bold text-ink-secondary tabular-nums">
+                        {prog.days.length} วัน · {totalEx} ท่า
+                      </span>
+                      {isCurrent && (
+                        <span className="rounded-md bg-court px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          กำลังใช้อยู่
+                        </span>
+                      )}
+                    </div>
+                    {prog.subtitle && (
+                      <p className="mt-0.5 truncate text-xs text-ink-secondary">
+                        {prog.subtitle}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {!isCurrent && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectSavedProgram(prog)}
+                        className="tap-btn rounded-xl bg-ink-primary px-3.5 text-xs font-extrabold text-paper-card hover:bg-court"
+                      >
+                        เปิดใช้
+                      </button>
+                    )}
+                    {savedPrograms.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `ต้องการลบโปรแกรม "${prog.name}" ออกจากรายการของฉันใช่ไหม?`
+                            )
+                          ) {
+                            onDeleteSavedProgram(prog.id);
+                          }
+                        }}
+                        className="tap-btn inline-flex w-10 items-center justify-center rounded-xl border border-paper-lineStrong bg-paper-bg text-ink-secondary hover:border-red-300 hover:text-red-700"
+                        aria-label={`ลบโปรแกรม ${prog.name}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Create Custom Program */}
+      <div className="rounded-2xl border border-paper-line bg-paper-card p-4 shadow-[0_1px_2px_rgba(22,22,21,0.04)]">
+        <div>
+          <span className="rounded-md bg-court-soft px-2 py-0.5 text-[11px] font-extrabold text-court">
+            CUSTOM BUILDER
+          </span>
+          <h2 className="mt-1.5 text-base font-extrabold tracking-tight text-ink-primary">
+            สร้างตารางโปรแกรมใหม่ของตัวเอง
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-secondary">
+            ระบบจะบันทึกเก็บไว้ใน &ldquo;โปรแกรมของฉัน&rdquo; และซิงก์เข้าบัญชีให้อัตโนมัติ
+          </p>
+        </div>
+
+        <form onSubmit={handleCreateSubmit} className="mt-3.5 space-y-3">
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <label
@@ -133,7 +213,7 @@ export function ProgramSetupView({
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 placeholder="เช่น ตารางบาสของฉัน หรือ Upper/Lower"
-                className="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-sm font-semibold text-ink-primary focus:border-court focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary focus:border-court focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -148,7 +228,7 @@ export function ProgramSetupView({
                 id="custom-prog-days"
                 value={customDays}
                 onChange={(e) => setCustomDays(Number(e.target.value) || 4)}
-                className="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-sm font-semibold text-ink-primary focus:border-court focus:bg-white focus:outline-none"
+                className="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm font-semibold text-ink-primary focus:border-court focus:bg-white focus:outline-none"
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
@@ -172,7 +252,7 @@ export function ProgramSetupView({
               value={customSubtitle}
               onChange={(e) => setCustomSubtitle(e.target.value)}
               placeholder="เช่น เล่นยิม 3 วัน + บ้าน 1 วัน เน้นหลังและ Core"
-              className="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-card px-3 text-sm text-ink-primary focus:border-court focus:bg-white focus:outline-none"
+              className="h-11 w-full rounded-xl border border-paper-lineStrong bg-paper-bg px-3 text-sm text-ink-primary focus:border-court focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -190,10 +270,10 @@ export function ProgramSetupView({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-ink-secondary">
-            โปรแกรมแนะนำยอดนิยม (เลือกใช้ได้ทันที)
+            เทมเพลตโปรแกรมแนะนำ ({PROGRAM_TEMPLATES.length})
           </h3>
           <span className="text-[11px] font-bold text-ink-muted">
-            {PROGRAM_TEMPLATES.length} โปรแกรม
+            โหลดเพิ่มเข้าโปรแกรมของฉันได้
           </span>
         </div>
 
@@ -243,11 +323,6 @@ export function ProgramSetupView({
                       >
                         {tpl.badge}
                       </span>
-                      {isCurrent && (
-                        <span className="rounded-md bg-court px-2 py-0.5 text-[10px] font-extrabold text-white">
-                          กำลังใช้อยู่
-                        </span>
-                      )}
                     </div>
                     <p className="mt-1 text-xs text-ink-secondary">
                       {tpl.subtitle}
@@ -322,7 +397,7 @@ export function ProgramSetupView({
 
         {showAiGuide && (
           <div className="mt-4 space-y-3 border-t border-paper-line pt-3.5">
-            <div className="rounded-xl border border-paper-line bg-paper-bg p-3 text-xs text-ink-secondary space-y-1.5">
+            <div className="space-y-1.5 rounded-xl border border-paper-line bg-paper-bg p-3 text-xs text-ink-secondary">
               <p className="font-extrabold text-ink-primary">
                 ขั้นตอนสร้างตารางด้วย AI (ไม่ถึง 1 นาที):
               </p>

@@ -107,6 +107,15 @@ export interface SyncMeta {
   lastModifiedAt: string;
 }
 
+export interface SavedProgram {
+  id: string;
+  name: string;
+  subtitle: string;
+  activeDayId: string;
+  days: WorkoutDay[];
+  updatedAt: string;
+}
+
 export interface WatWeightState {
   version: number;
   profile: UserProfile;
@@ -120,6 +129,7 @@ export interface WatWeightState {
   weightDrawerOpen: boolean;
   quickWeights: QuickWeightEntry[];
   days: WorkoutDay[];
+  savedPrograms: SavedProgram[];
   history: WorkoutSessionLog[];
   syncMeta: SyncMeta;
 }

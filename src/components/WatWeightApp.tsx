@@ -1,11 +1,11 @@
 "use client";
 
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import {
   ArrowDown,
   ArrowLeftRight,
   ArrowUp,
   Check,
-  Cloud,
   Dumbbell,
   History,
   Layers,
@@ -13,8 +13,11 @@ import {
   Plus,
   Timer,
   Trash2,
+  UserCheck,
+  UserRound,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AccountModal } from "@/components/AccountModal";
 import { AppFooter } from "@/components/AppFooter";
 import { CategoryBadge } from "@/components/CategoryBadge";
 import { DayBuilderModal } from "@/components/DayBuilderModal";
@@ -22,13 +25,21 @@ import { ExerciseModal } from "@/components/ExerciseModal";
 import { HistoryAndStatsView } from "@/components/HistoryAndStatsView";
 import { ProgramSetupView } from "@/components/ProgramSetupView";
 import { RestTimerBar } from "@/components/RestTimerBar";
-import { SyncAndUtilityModal } from "@/components/SyncAndUtilityModal";
 import { cloneProgramDays, getProgramTemplateById } from "@/data/programs";
+import {
+  deleteBodyWeightCloud,
+  deleteProgramCloud,
+  deleteWorkoutLogCloud,
+  pullFullAccountFromCloud,
+  upsertBodyWeightCloud,
+  upsertProfileCloud,
+  upsertProgramCloud,
+  upsertWorkoutLogCloud,
+} from "@/lib/cloudSync";
 import {
   createDefaultState,
   loadLocalState,
   parseImportedJson,
-  sanitizeFullState,
   saveLocalState,
 } from "@/lib/storage";
 import {
@@ -42,11 +53,14 @@ import type {
   DayExercise,
   ExerciseCategory,
   ProgramTemplate,
+  QuickWeightEntry,
+  SavedProgram,
   UserProfile,
   WatWeightState,
   WorkoutDay,
   WorkoutSessionLog,
 } from "@/types/workout";
+import { getSupabaseBrowserClient } from "@/utils/supabase/client";
 
 function playTimerBeep() {
   try {
@@ -73,10 +87,45 @@ function playTimerBeep() {
 
 type MainTab = "workout" | "programs" | "history";
 
+function syncActiveProgramIntoSaved(
+  prev: WatWeightState,
+  nextDays: WorkoutDay[],
+  nextActiveDayId: string
+): SavedProgram[] {
+  const nowIso = new Date().toISOString();
+  const exists = prev.savedPrograms.some((p) => p.id === prev.programId);
+  const updatedEntry: SavedProgram = {
+    id: prev.programId,
+    name: prev.programName,
+    subtitle: prev.programSubtitle,
+    activeDayId: nextActiveDayId,
+    days: nextDays,
+    updatedAt: nowIso,
+  };
+  if (!exists) {
+    return [updatedEntry, ...prev.savedPrograms];
+  }
+  return prev.savedPrograms.map((p) =>
+    p.id === prev.programId ? updatedEntry : p
+  );
+}
+
 export function WatWeightApp() {
   const [state, setState] = useState<WatWeightState>(() => createDefaultState());
   const [hydrated, setHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<MainTab>("workout");
+
+  // Auth & Relational Cloud Sync
+  const [authUser, setAuthUser] = useState<SupabaseUser | null>(null);
+  const [cloudSyncing, setCloudSyncing] = useState(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const authUserRef = useRef<SupabaseUser | null>(null);
+  authUserRef.current = authUser;
+  const programSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const lastCloudRefreshRef = useRef(0);
 
   // Toast
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -94,30 +143,21 @@ export function WatWeightApp() {
   const [dayModalMode, setDayModalMode] = useState<"create" | "edit">(
     "create"
   );
-  const [utilityOpen, setUtilityOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
 
-  // Rest timer (starts hidden until tapped or a set is checked; wall-clock safe on iOS background)
+  // Rest timer (wall-clock safe on iOS background)
   const [timerBarVisible, setTimerBarVisible] = useState(false);
   const [timerDuration, setTimerDuration] = useState(90);
   const [timerRemaining, setTimerRemaining] = useState(90);
   const [timerActive, setTimerActive] = useState(false);
   const timerEndAtRef = useRef<number | null>(null);
 
-  // Cloud Auto-Sync state
-  const [syncStatus, setSyncStatus] = useState<
-    "idle" | "syncing" | "synced" | "offline" | "conflict"
-  >("idle");
-  const stateRef = useRef(state);
-  stateRef.current = state;
-  const syncInFlightRef = useRef(false);
-  const lastAutoPullRef = useRef(0);
-
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => {
       setToastMsg(null);
-    }, 2200);
+    }, 2300);
   }, []);
 
   // Hydrate from localStorage once on mount
@@ -133,10 +173,126 @@ export function WatWeightApp() {
     saveLocalState(state);
   }, [state, hydrated]);
 
-  // Wall-clock countdown tick (accurate even if iPhone Safari suspends background tabs)
-  useEffect(() => {
-    if (!timerActive || !timerEndAtRef.current) return;
+  // Pull full account data from Supabase relational tables
+  const syncFromAccount = useCallback(
+    async (user: SupabaseUser, silent = false) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      setCloudSyncing(true);
+      try {
+        const merged = await pullFullAccountFromCloud(
+          supabase,
+          user.id,
+          stateRef.current
+        );
+        setState(merged);
+        if (!silent) {
+          showToast("ซิงก์ข้อมูลบัญชีล่าสุดเรียบร้อย");
+        }
+      } catch {
+        if (!silent) {
+          showToast("ซิงก์ข้อมูลคลาวด์ไม่สำเร็จ (ข้อมูลในเครื่องยังปลอดภัย)");
+        }
+      } finally {
+        setCloudSyncing(false);
+      }
+    },
+    [showToast]
+  );
 
+  // Initialize Supabase Auth session + listener
+  useEffect(() => {
+    if (!hydrated) return;
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        setAuthUser(data.user);
+        syncFromAccount(data.user, true);
+      }
+    });
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      const nextUser = session?.user ?? null;
+      setAuthUser(nextUser);
+      if (event === "SIGNED_IN" && nextUser) {
+        syncFromAccount(nextUser, true);
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
+  }, [hydrated, syncFromAccount]);
+
+  // Refresh from cloud when returning to app/tab (throttled 10s)
+  useEffect(() => {
+    if (!hydrated || !authUser) return;
+    const onFocus = () => {
+      const now = Date.now();
+      if (now - lastCloudRefreshRef.current < 10_000) return;
+      lastCloudRefreshRef.current = now;
+      syncFromAccount(authUser, true);
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [hydrated, authUser, syncFromAccount]);
+
+  // Helper to run background relational cloud write safely
+  const runCloudTask = useCallback(
+    async (task: (userId: string) => Promise<void>) => {
+      const user = authUserRef.current;
+      const supabase = getSupabaseBrowserClient();
+      if (!user || !supabase) return;
+      setCloudSyncing(true);
+      try {
+        await task(user.id);
+        setState((prev) => ({
+          ...prev,
+          syncMeta: {
+            ...prev.syncMeta,
+            lastSyncedAt: new Date().toISOString(),
+          },
+        }));
+      } catch {
+        // Keep local data intact on offline/network errors
+      } finally {
+        setCloudSyncing(false);
+      }
+    },
+    []
+  );
+
+  // Debounced sync for active program edits (1.2s)
+  const scheduleActiveProgramSync = useCallback(() => {
+    if (programSyncTimerRef.current) clearTimeout(programSyncTimerRef.current);
+    programSyncTimerRef.current = setTimeout(() => {
+      const snap = stateRef.current;
+      const activeProg =
+        snap.savedPrograms.find((p) => p.id === snap.programId) || {
+          id: snap.programId,
+          name: snap.programName,
+          subtitle: snap.programSubtitle,
+          activeDayId: snap.activeDayId,
+          days: snap.days,
+          updatedAt: new Date().toISOString(),
+        };
+      runCloudTask(async (userId) => {
+        const supabase = getSupabaseBrowserClient();
+        if (!supabase) return;
+        await upsertProgramCloud(supabase, userId, activeProg);
+      });
+    }, 1200);
+  }, [runCloudTask]);
+
+  // Wall-clock countdown tick
+  useEffect(() => {
+    if (!timerActive) return;
     const syncClock = () => {
       if (!timerEndAtRef.current) return;
       const secsLeft = Math.max(
@@ -156,7 +312,6 @@ export function WatWeightApp() {
     const id = setInterval(syncClock, 500);
     window.addEventListener("focus", syncClock);
     document.addEventListener("visibilitychange", syncClock);
-
     return () => {
       clearInterval(id);
       window.removeEventListener("focus", syncClock);
@@ -164,20 +319,37 @@ export function WatWeightApp() {
     };
   }, [timerActive, showToast]);
 
-  const updateState = useCallback(
-    (updater: (prev: WatWeightState) => WatWeightState) => {
+  const updateProgramDays = useCallback(
+    (
+      daysUpdater: (days: WorkoutDay[]) => WorkoutDay[],
+      nextActiveDayId?: string
+    ) => {
       setState((prev) => {
-        const next = updater(prev);
+        const nextDays = daysUpdater(prev.days);
+        const resolvedActiveId =
+          nextActiveDayId !== undefined
+            ? nextActiveDayId
+            : nextDays.some((d) => d.id === prev.activeDayId)
+              ? prev.activeDayId
+              : nextDays[0]?.id || "";
         return {
-          ...next,
+          ...prev,
+          days: nextDays,
+          activeDayId: resolvedActiveId,
+          savedPrograms: syncActiveProgramIntoSaved(
+            prev,
+            nextDays,
+            resolvedActiveId
+          ),
           syncMeta: {
-            ...next.syncMeta,
+            ...prev.syncMeta,
             lastModifiedAt: new Date().toISOString(),
           },
         };
       });
+      scheduleActiveProgramSync();
     },
-    []
+    [scheduleActiveProgramSync]
   );
 
   const activeDay = useMemo(() => {
@@ -210,36 +382,103 @@ export function WatWeightApp() {
     setTimerActive(true);
   }, []);
 
-  // Program actions
+  // Activate a SavedProgram / Template / Custom / AI Program
+  const activateProgram = useCallback(
+    (program: SavedProgram, editMode = false) => {
+      setState((prev) => {
+        const exists = prev.savedPrograms.some((p) => p.id === program.id);
+        const nextSaved = exists
+          ? prev.savedPrograms.map((p) => (p.id === program.id ? program : p))
+          : [program, ...prev.savedPrograms];
+        return {
+          ...prev,
+          programId: program.id,
+          programName: program.name,
+          programSubtitle: program.subtitle,
+          days: program.days,
+          activeDayId: program.activeDayId || program.days[0]?.id || "",
+          savedPrograms: nextSaved,
+          editRoutineMode: editMode,
+          showProgramSetup: false,
+          syncMeta: {
+            ...prev.syncMeta,
+            lastModifiedAt: new Date().toISOString(),
+          },
+        };
+      });
+
+      runCloudTask(async (userId) => {
+        const supabase = getSupabaseBrowserClient();
+        if (!supabase) return;
+        await Promise.all([
+          upsertProgramCloud(supabase, userId, program),
+          upsertProfileCloud(
+            supabase,
+            userId,
+            stateRef.current.profile,
+            program.id
+          ),
+        ]);
+      });
+    },
+    [runCloudTask]
+  );
+
+  const handleSelectSavedProgram = (prog: SavedProgram) => {
+    activateProgram(prog, false);
+    setActiveTab("workout");
+    showToast(`สลับไปใช้ "${prog.name}" แล้ว`);
+  };
+
+  const handleDeleteSavedProgram = (programId: string) => {
+    setState((prev) => {
+      const remaining = prev.savedPrograms.filter((p) => p.id !== programId);
+      if (remaining.length === 0) return prev;
+      const isDeletingCurrent = prev.programId === programId;
+      const nextCurrent = isDeletingCurrent
+        ? remaining[0]
+        : remaining.find((p) => p.id === prev.programId) || remaining[0];
+      return {
+        ...prev,
+        programId: nextCurrent.id,
+        programName: nextCurrent.name,
+        programSubtitle: nextCurrent.subtitle,
+        days: nextCurrent.days,
+        activeDayId: nextCurrent.activeDayId,
+        savedPrograms: remaining,
+      };
+    });
+
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await deleteProgramCloud(supabase, userId, programId);
+    });
+    showToast("ลบโปรแกรมออกจากรายการแล้ว");
+  };
+
   const handleSelectTemplate = (template: ProgramTemplate) => {
-    const hasLogged = state.days.some((d) =>
-      d.exercises.some(
-        (ex) =>
-          (ex.weightVal && ex.weightVal !== "0") ||
-          ex.repsVal !== "" ||
-          ex.completedSets.some(Boolean)
-      )
-    );
+    const existing = state.savedPrograms.find((p) => p.id === template.id);
     if (
-      hasLogged &&
+      existing &&
       !window.confirm(
-        `ต้องการเปลี่ยนเป็น "${template.name}" ใช่ไหม?\n(ประวัติย้อนหลังยังอยู่ครบ แต่ค่าที่กรอกค้างไว้ในตารางปัจจุบันจะถูกรีเซ็ต)`
+        `คุณมี "${template.name}" อยู่ในโปรแกรมของฉันแล้ว ต้องการรีเซ็ตเป็นค่าเริ่มต้นของเทมเพลตนี้ไหม?`
       )
     ) {
+      handleSelectSavedProgram(existing);
       return;
     }
 
     const nextDays = cloneProgramDays(template.days);
-    updateState((prev) => ({
-      ...prev,
-      programId: template.id,
-      programName: template.name,
-      programSubtitle: template.subtitle,
-      days: nextDays,
+    const prog: SavedProgram = {
+      id: template.id,
+      name: template.name,
+      subtitle: template.subtitle,
       activeDayId: nextDays[0]?.id || "",
-      editRoutineMode: false,
-      showProgramSetup: false,
-    }));
+      days: nextDays,
+      updatedAt: new Date().toISOString(),
+    };
+    activateProgram(prog, false);
     setActiveTab("workout");
     showToast(`โหลดโปรแกรม "${template.name}" แล้ว`);
   };
@@ -265,16 +504,15 @@ export function WatWeightApp() {
       })
     );
 
-    updateState((prev) => ({
-      ...prev,
-      programId: `custom_${Date.now()}`,
-      programName: name,
-      programSubtitle: subtitle,
-      days: blankDays,
+    const prog: SavedProgram = {
+      id: `custom_${Date.now()}`,
+      name,
+      subtitle,
       activeDayId: blankDays[0].id,
-      editRoutineMode: true,
-      showProgramSetup: false,
-    }));
+      days: blankDays,
+      updatedAt: new Date().toISOString(),
+    };
+    activateProgram(prog, true);
     setActiveTab("workout");
     showToast(`สร้างโปรแกรม "${name}" (${dayCount} วัน) แล้ว`);
   };
@@ -283,33 +521,32 @@ export function WatWeightApp() {
     try {
       const result = parseImportedJson(rawText);
       if (result.mode === "full_state" && result.statePatch) {
-        setState({
-          ...result.statePatch,
-          showProgramSetup: false,
-          syncMeta: {
-            ...result.statePatch.syncMeta,
-            lastModifiedAt: new Date().toISOString(),
-          },
-        });
-        setUtilityOpen(false);
+        const patch = result.statePatch;
+        setState(patch);
+        setAccountOpen(false);
         setActiveTab("workout");
+        runCloudTask(async (userId) => {
+          const supabase = getSupabaseBrowserClient();
+          if (!supabase) return;
+          const activeProg =
+            patch.savedPrograms.find((p) => p.id === patch.programId) ||
+            patch.savedPrograms[0];
+          if (activeProg) await upsertProgramCloud(supabase, userId, activeProg);
+        });
         showToast("นำเข้าข้อมูลสำรอง JSON เรียบร้อย");
       } else if (result.mode === "program_only" && result.days) {
-        const nextDays = result.days;
-        updateState((prev) => ({
-          ...prev,
-          programId: `ai_import_${Date.now()}`,
-          programName: result.programName || "AI Program",
-          programSubtitle:
-            result.programSubtitle || "โปรแกรมที่นำเข้าจาก JSON",
-          days: nextDays,
-          activeDayId: nextDays[0]?.id || "",
-          showProgramSetup: false,
-          editRoutineMode: false,
-        }));
-        setUtilityOpen(false);
+        const prog: SavedProgram = {
+          id: `ai_import_${Date.now()}`,
+          name: result.programName || "AI Program",
+          subtitle: result.programSubtitle || "โปรแกรมที่นำเข้าจาก JSON",
+          activeDayId: result.days[0]?.id || "",
+          days: result.days,
+          updatedAt: new Date().toISOString(),
+        };
+        activateProgram(prog, false);
+        setAccountOpen(false);
         setActiveTab("workout");
-        showToast(`นำเข้าโปรแกรม "${result.programName}" แล้ว`);
+        showToast(`นำเข้าโปรแกรม "${prog.name}" แล้ว`);
       }
     } catch (err) {
       showToast(
@@ -325,9 +562,8 @@ export function WatWeightApp() {
     if (!activeDay) return;
     let shouldStartRest = false;
 
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
+    updateProgramDays((days) =>
+      days.map((d) => {
         if (d.id !== activeDay.id) return d;
         return {
           ...d,
@@ -335,14 +571,12 @@ export function WatWeightApp() {
             if (ex.id !== exId) return ex;
             const nextSets = [...ex.completedSets];
             nextSets[setIdx] = !nextSets[setIdx];
-            if (nextSets[setIdx]) {
-              shouldStartRest = true;
-            }
+            if (nextSets[setIdx]) shouldStartRest = true;
             return { ...ex, completedSets: nextSets };
           }),
         };
-      }),
-    }));
+      })
+    );
 
     if (shouldStartRest) {
       startTimerWithDuration(timerDuration);
@@ -355,9 +589,8 @@ export function WatWeightApp() {
     val: string
   ) => {
     if (!activeDay) return;
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
+    updateProgramDays((days) =>
+      days.map((d) => {
         if (d.id !== activeDay.id) return d;
         return {
           ...d,
@@ -375,8 +608,8 @@ export function WatWeightApp() {
             };
           }),
         };
-      }),
-    }));
+      })
+    );
   };
 
   const handleFillPreviousValues = (
@@ -385,9 +618,8 @@ export function WatWeightApp() {
     reps: number
   ) => {
     if (!activeDay) return;
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
+    updateProgramDays((days) =>
+      days.map((d) => {
         if (d.id !== activeDay.id) return d;
         return {
           ...d,
@@ -401,16 +633,15 @@ export function WatWeightApp() {
               : ex
           ),
         };
-      }),
-    }));
+      })
+    );
     showToast("กรอกค่าจากครั้งล่าสุดให้แล้ว");
   };
 
   const handleMoveExercise = (exId: string, delta: -1 | 1) => {
     if (!activeDay) return;
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
+    updateProgramDays((days) =>
+      days.map((d) => {
         if (d.id !== activeDay.id) return d;
         const idx = d.exercises.findIndex((e) => e.id === exId);
         const target = idx + delta;
@@ -421,22 +652,19 @@ export function WatWeightApp() {
         const [moved] = nextList.splice(idx, 1);
         nextList.splice(target, 0, moved);
         return { ...d, exercises: nextList };
-      }),
-    }));
+      })
+    );
   };
 
   const handleDeleteExercise = (exId: string) => {
     if (!activeDay) return;
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
-        if (d.id !== activeDay.id) return d;
-        return {
-          ...d,
-          exercises: d.exercises.filter((e) => e.id !== exId),
-        };
-      }),
-    }));
+    updateProgramDays((days) =>
+      days.map((d) =>
+        d.id !== activeDay.id
+          ? d
+          : { ...d, exercises: d.exercises.filter((e) => e.id !== exId) }
+      )
+    );
     showToast("ลบท่าออกจากวันนี้แล้ว");
   };
 
@@ -467,9 +695,8 @@ export function WatWeightApp() {
 
     const isSwapping = Boolean(swapTargetExercise);
 
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
+    updateProgramDays((days) =>
+      days.map((d) => {
         if (d.id !== activeDay.id) return d;
         if (swapTargetExercise) {
           return {
@@ -485,8 +712,8 @@ export function WatWeightApp() {
           ...d,
           exercises: [...d.exercises, nextFields],
         };
-      }),
-    }));
+      })
+    );
 
     setExModalOpen(false);
     setSwapTargetExercise(null);
@@ -509,9 +736,8 @@ export function WatWeightApp() {
     if (!activeDay) return;
     const count = Math.max(1, Math.min(8, payload.setsCount || 3));
 
-    updateState((prev) => ({
-      ...prev,
-      days: prev.days.map((d) => {
+    updateProgramDays((days) =>
+      days.map((d) => {
         if (d.id !== activeDay.id) return d;
 
         if (payload.editId) {
@@ -581,8 +807,8 @@ export function WatWeightApp() {
             },
           ],
         };
-      }),
-    }));
+      })
+    );
 
     setExModalOpen(false);
     setEditingExercise(null);
@@ -598,9 +824,8 @@ export function WatWeightApp() {
     focus: string;
   }) => {
     if (payload.mode === "edit" && activeDay) {
-      updateState((prev) => ({
-        ...prev,
-        days: prev.days.map((d) =>
+      updateProgramDays((days) =>
+        days.map((d) =>
           d.id === activeDay.id
             ? {
                 ...d,
@@ -609,8 +834,8 @@ export function WatWeightApp() {
                 focus: payload.focus || "ตารางที่ออกแบบเอง",
               }
             : d
-        ),
-      }));
+        )
+      );
       showToast("อัปเดตวันซ้อมแล้ว");
     } else {
       const newIdx = state.days.length + 1;
@@ -622,11 +847,7 @@ export function WatWeightApp() {
         focus: payload.focus || "กด + เพิ่มท่าในวันนี้ เพื่อเริ่มจัดตาราง",
         exercises: [],
       };
-      updateState((prev) => ({
-        ...prev,
-        days: [...prev.days, newDay],
-        activeDayId: newDay.id,
-      }));
+      updateProgramDays((days) => [...days, newDay], newDay.id);
       showToast(`สร้าง "${payload.tabLabel}" แล้ว`);
     }
     setDayModalOpen(false);
@@ -653,15 +874,11 @@ export function WatWeightApp() {
       .map((d, i) => ({ ...d, code: `DAY ${i + 1}` }));
     const fallback = remaining[Math.max(0, idx - 1)] || remaining[0];
 
-    updateState((prev) => ({
-      ...prev,
-      days: remaining,
-      activeDayId: fallback.id,
-    }));
+    updateProgramDays(() => remaining, fallback.id);
     showToast("ลบวันออกแล้ว");
   };
 
-  // Finish session
+  // Finish session -> save log row directly to workout_logs
   const handleFinishSession = () => {
     if (!activeDay) return;
     const items: WorkoutSessionLog["items"] = [];
@@ -706,7 +923,7 @@ export function WatWeightApp() {
     }
 
     const newLog: WorkoutSessionLog = {
-      id: `sess-${Date.now()}`,
+      id: `sess-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       date: new Date().toISOString(),
       day: activeDay.title,
       program: state.programName,
@@ -714,10 +931,8 @@ export function WatWeightApp() {
       items,
     };
 
-    updateState((prev) => ({
-      ...prev,
-      history: [...prev.history, newLog].slice(-400),
-      days: prev.days.map((d) => {
+    setState((prev) => {
+      const nextDays = prev.days.map((d) => {
         if (d.id !== activeDay.id) return d;
         return {
           ...d,
@@ -731,8 +946,26 @@ export function WatWeightApp() {
             repsVal: "",
           })),
         };
-      }),
-    }));
+      });
+
+      return {
+        ...prev,
+        history: [...prev.history, newLog].slice(-400),
+        days: nextDays,
+        savedPrograms: syncActiveProgramIntoSaved(
+          prev,
+          nextDays,
+          prev.activeDayId
+        ),
+      };
+    });
+
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await upsertWorkoutLogCloud(supabase, userId, newLog);
+    });
+    scheduleActiveProgramSync();
 
     timerEndAtRef.current = null;
     setTimerActive(false);
@@ -746,443 +979,87 @@ export function WatWeightApp() {
 
   // History edit / delete
   const handleUpdateHistorySession = (updated: WorkoutSessionLog) => {
-    updateState((prev) => ({
+    setState((prev) => ({
       ...prev,
       history: prev.history.map((h) => (h.id === updated.id ? updated : h)),
     }));
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await upsertWorkoutLogCloud(supabase, userId, updated);
+    });
     showToast("แก้ไขประวัติเรียบร้อย");
   };
 
   const handleDeleteHistorySession = (sessionId: string) => {
-    updateState((prev) => ({
+    setState((prev) => ({
       ...prev,
       history: prev.history.filter((h) => h.id !== sessionId),
     }));
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await deleteWorkoutLogCloud(supabase, userId, sessionId);
+    });
     showToast("ลบรายการประวัติแล้ว");
   };
 
   // Bodyweight log
   const handleAddWeight = (weight: number, note: string) => {
-    updateState((prev) => ({
+    const entry: QuickWeightEntry = {
+      id: `bw-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      weight,
+      note,
+      date: new Date().toISOString(),
+    };
+    setState((prev) => ({
       ...prev,
-      quickWeights: [
-        {
-          id: `bw-${Date.now()}`,
-          weight,
-          note,
-          date: new Date().toISOString(),
-        },
-        ...prev.quickWeights,
-      ].slice(0, 120),
+      quickWeights: [entry, ...prev.quickWeights].slice(0, 120),
     }));
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await upsertBodyWeightCloud(supabase, userId, entry);
+    });
     showToast(`บันทึกน้ำหนัก ${weight.toFixed(1)} kg แล้ว`);
   };
 
   const handleRemoveWeight = (id: string) => {
-    updateState((prev) => ({
+    setState((prev) => ({
       ...prev,
       quickWeights: prev.quickWeights.filter((w) => w.id !== id),
     }));
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await deleteBodyWeightCloud(supabase, userId, id);
+    });
   };
 
-  // Profile & Channel Sync handlers
+  // Profile update
   const handleUpdateProfile = (profile: UserProfile) => {
-    updateState((prev) => ({ ...prev, profile }));
+    setState((prev) => ({ ...prev, profile }));
+    runCloudTask(async (userId) => {
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      await upsertProfileCloud(
+        supabase,
+        userId,
+        profile,
+        stateRef.current.programId
+      );
+    });
   };
-
-  const handleDisconnectChannel = () => {
-    setSyncStatus("idle");
-    updateState((prev) => ({
-      ...prev,
-      syncMeta: {
-        ...prev.syncMeta,
-        roomId: undefined,
-        roomKey: "",
-        hasPin: false,
-        sessionToken: undefined,
-        lastSyncedAt: null,
-      },
-    }));
-    showToast("ออกจากช่องซิงก์แล้ว (ข้อมูลในเครื่องยังอยู่)");
-  };
-
-  const handlePullChannel = async ({
-    roomId,
-    roomKey,
-    pin,
-  }: {
-    roomId?: string;
-    roomKey: string;
-    pin: string;
-  }): Promise<boolean> => {
-    try {
-      setSyncStatus("syncing");
-      const res = await fetch("/api/sync/pull", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomId,
-          roomKey,
-          pin,
-          sessionToken: stateRef.current.syncMeta.sessionToken,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok: boolean;
-        roomId?: string;
-        roomName?: string;
-        message?: string;
-        payload?: unknown;
-        updatedAt?: string;
-        hasPin?: boolean;
-        sessionToken?: string;
-      };
-      if (!res.ok || !data.ok || !data.payload) {
-        setSyncStatus("idle");
-        showToast(data.message || "ดึงข้อมูลจากช่องไม่สำเร็จ");
-        return false;
-      }
-
-      const sanitized = sanitizeFullState(data.payload);
-      const syncedAt = data.updatedAt || new Date().toISOString();
-      setState({
-        ...sanitized,
-        showProgramSetup: false,
-        syncMeta: {
-          roomId: data.roomId || roomId,
-          roomKey: data.roomName || roomKey.trim(),
-          hasPin: Boolean(data.hasPin),
-          sessionToken: data.sessionToken,
-          lastSyncedAt: syncedAt,
-          lastModifiedAt: syncedAt,
-        },
-      });
-      setSyncStatus("synced");
-      showToast(`เข้าช่อง "${data.roomName || roomKey}" และโหลดข้อมูลแล้ว`);
-      return true;
-    } catch {
-      setSyncStatus("offline");
-      showToast("เชื่อมต่อคลาวด์ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต");
-      return false;
-    }
-  };
-
-  const handlePushChannel = async ({
-    roomId,
-    roomKey,
-    pin,
-    newPin,
-    createOnly,
-    forceOverwrite,
-  }: {
-    roomId?: string;
-    roomKey: string;
-    pin: string;
-    newPin?: string;
-    createOnly?: boolean;
-    forceOverwrite?: boolean;
-  }): Promise<{
-    ok: boolean;
-    conflict?: boolean;
-    cloudUpdatedAt?: string;
-  }> => {
-    try {
-      setSyncStatus("syncing");
-      const currentState = stateRef.current;
-      const res = await fetch("/api/sync/push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomId,
-          roomKey,
-          pin,
-          sessionToken: createOnly ? undefined : currentState.syncMeta.sessionToken,
-          newPin: newPin || undefined,
-          createOnly,
-          payload: {
-            ...currentState,
-            syncMeta: { ...currentState.syncMeta, sessionToken: undefined },
-          },
-          expectedUpdatedAt: currentState.syncMeta.lastSyncedAt,
-          forceOverwrite: forceOverwrite ?? !createOnly,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok: boolean;
-        code?: string;
-        roomId?: string;
-        roomName?: string;
-        message?: string;
-        updatedAt?: string;
-        hasPin?: boolean;
-        sessionToken?: string;
-        cloudUpdatedAt?: string;
-      };
-
-      if (res.status === 409 && data.code === "CONFLICT") {
-        setSyncStatus("conflict");
-        return {
-          ok: false,
-          conflict: true,
-          cloudUpdatedAt: data.cloudUpdatedAt,
-        };
-      }
-
-      if (!res.ok || !data.ok) {
-        setSyncStatus("idle");
-        showToast(data.message || "บันทึกขึ้นช่องไม่สำเร็จ");
-        return { ok: false };
-      }
-
-      const syncedAt = data.updatedAt || new Date().toISOString();
-      setState((prev) => ({
-        ...prev,
-        syncMeta: {
-          roomId: data.roomId || roomId,
-          roomKey: data.roomName || roomKey.trim(),
-          hasPin: Boolean(data.hasPin),
-          sessionToken: data.sessionToken || prev.syncMeta.sessionToken,
-          lastSyncedAt: syncedAt,
-          lastModifiedAt: syncedAt,
-        },
-      }));
-      setSyncStatus("synced");
-      showToast(`เซฟข้อมูลขึ้นช่อง "${data.roomName || roomKey}" แล้ว`);
-      return { ok: true };
-    } catch {
-      setSyncStatus("offline");
-      showToast("เชื่อมต่อคลาวด์ไม่สำเร็จ");
-      return { ok: false };
-    }
-  };
-
-  // Auto-Pull on app open / focus when connected to a channel
-  const runAutoPullCheck = useCallback(async () => {
-    if (!hydrated || syncInFlightRef.current) return;
-    const s = stateRef.current;
-    if (!s.syncMeta.roomKey) return;
-    if (s.syncMeta.hasPin && !s.syncMeta.sessionToken) return;
-    if (typeof navigator !== "undefined" && !navigator.onLine) {
-      setSyncStatus("offline");
-      return;
-    }
-
-    const modMs = new Date(s.syncMeta.lastModifiedAt).getTime();
-    const syncMs = s.syncMeta.lastSyncedAt
-      ? new Date(s.syncMeta.lastSyncedAt).getTime()
-      : 0;
-    if (modMs > syncMs + 500) return;
-
-    const now = Date.now();
-    if (now - lastAutoPullRef.current < 3_000) return;
-    lastAutoPullRef.current = now;
-
-    syncInFlightRef.current = true;
-    try {
-      const res = await fetch("/api/sync/pull", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomId: s.syncMeta.roomId,
-          roomKey: s.syncMeta.roomKey,
-          sessionToken: s.syncMeta.sessionToken,
-          knownUpdatedAt: s.syncMeta.lastSyncedAt,
-        }),
-      });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        ok?: boolean;
-        upToDate?: boolean;
-        roomId?: string;
-        roomName?: string;
-        payload?: unknown;
-        updatedAt?: string;
-        hasPin?: boolean;
-        sessionToken?: string;
-      };
-      if (!data.ok) return;
-
-      if (data.upToDate) {
-        setSyncStatus("synced");
-        return;
-      }
-
-      if (data.payload) {
-        // Re-check local dirty right before applying remote payload
-        const latestLocal = stateRef.current;
-        const latestMod = new Date(
-          latestLocal.syncMeta.lastModifiedAt
-        ).getTime();
-        const latestSync = latestLocal.syncMeta.lastSyncedAt
-          ? new Date(latestLocal.syncMeta.lastSyncedAt).getTime()
-          : 0;
-        if (latestMod > latestSync + 500) {
-          setSyncStatus("conflict");
-          return;
-        }
-
-        const sanitized = sanitizeFullState(data.payload);
-        const syncedAt = data.updatedAt || new Date().toISOString();
-        setState({
-          ...sanitized,
-          showProgramSetup: false,
-          syncMeta: {
-            roomId: data.roomId || latestLocal.syncMeta.roomId,
-            roomKey: data.roomName || latestLocal.syncMeta.roomKey,
-            hasPin: Boolean(data.hasPin),
-            sessionToken:
-              data.sessionToken || latestLocal.syncMeta.sessionToken,
-            lastSyncedAt: syncedAt,
-            lastModifiedAt: syncedAt,
-          },
-        });
-        setSyncStatus("synced");
-        showToast("ดึงข้อมูลล่าสุดจากช่องอัตโนมัติแล้ว");
-      }
-    } catch {
-      setSyncStatus("offline");
-    } finally {
-      syncInFlightRef.current = false;
-    }
-  }, [hydrated, showToast]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    runAutoPullCheck();
-    const onFocus = () => runAutoPullCheck();
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
-    };
-  }, [hydrated, runAutoPullCheck]);
-
-  // Smart Debounced Auto-Push (3s after last edit)
-  useEffect(() => {
-    if (!hydrated) return;
-    const { roomKey, hasPin, sessionToken, lastModifiedAt, lastSyncedAt } =
-      state.syncMeta;
-    if (!roomKey) {
-      setSyncStatus("idle");
-      return;
-    }
-    if (hasPin && !sessionToken) return;
-
-    const modMs = new Date(lastModifiedAt).getTime();
-    const syncMs = lastSyncedAt ? new Date(lastSyncedAt).getTime() : 0;
-    if (modMs <= syncMs + 500) {
-      setSyncStatus((prev) => (prev === "conflict" ? prev : "synced"));
-      return;
-    }
-
-    const pushNow = async () => {
-      if (syncInFlightRef.current) return;
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        setSyncStatus("offline");
-        return;
-      }
-
-      const snap = stateRef.current;
-      if (!snap.syncMeta.roomKey) return;
-      if (snap.syncMeta.hasPin && !snap.syncMeta.sessionToken) return;
-
-      syncInFlightRef.current = true;
-      setSyncStatus("syncing");
-      try {
-        const res = await fetch("/api/sync/push", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            roomId: snap.syncMeta.roomId,
-            roomKey: snap.syncMeta.roomKey,
-            sessionToken: snap.syncMeta.sessionToken,
-            payload: {
-              ...snap,
-              syncMeta: { ...snap.syncMeta, sessionToken: undefined },
-            },
-            expectedUpdatedAt: snap.syncMeta.lastSyncedAt,
-            forceOverwrite: true,
-          }),
-        });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          code?: string;
-          roomId?: string;
-          roomName?: string;
-          updatedAt?: string;
-          hasPin?: boolean;
-          sessionToken?: string;
-        };
-
-        if (res.ok && data.ok) {
-          const syncedAt = data.updatedAt || new Date().toISOString();
-          setState((prev) => {
-            const editedDuringSync =
-              new Date(prev.syncMeta.lastModifiedAt).getTime() >
-              new Date(snap.syncMeta.lastModifiedAt).getTime();
-            return {
-              ...prev,
-              syncMeta: {
-                ...prev.syncMeta,
-                roomId: data.roomId || prev.syncMeta.roomId,
-                roomKey: data.roomName || prev.syncMeta.roomKey,
-                hasPin: Boolean(data.hasPin),
-                sessionToken: data.sessionToken || prev.syncMeta.sessionToken,
-                lastSyncedAt: syncedAt,
-                lastModifiedAt: editedDuringSync
-                  ? prev.syncMeta.lastModifiedAt
-                  : syncedAt,
-              },
-            };
-          });
-          setSyncStatus("synced");
-        } else if (res.status === 401) {
-          // Session token invalidated (e.g., PIN changed)
-          setState((prev) => ({
-            ...prev,
-            syncMeta: { ...prev.syncMeta, sessionToken: undefined },
-          }));
-          setSyncStatus("idle");
-        }
-      } catch {
-        setSyncStatus("offline");
-      } finally {
-        syncInFlightRef.current = false;
-      }
-    };
-
-    const timer = setTimeout(pushNow, 1200);
-    window.addEventListener("online", pushNow);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("online", pushNow);
-    };
-  }, [
-    hydrated,
-    state.syncMeta.lastModifiedAt,
-    state.syncMeta.lastSyncedAt,
-    state.syncMeta.roomKey,
-    state.syncMeta.hasPin,
-    state.syncMeta.sessionToken,
-    showToast,
-  ]);
 
   const handleResetCurrentProgram = () => {
     const tpl = getProgramTemplateById(state.programId);
     if (tpl) {
       const resetDays = cloneProgramDays(tpl.days);
-      updateState((prev) => ({
-        ...prev,
-        days: resetDays,
-        activeDayId: resetDays[0]?.id || "",
-        editRoutineMode: false,
-      }));
+      updateProgramDays(() => resetDays, resetDays[0]?.id || "");
       showToast(`คืนค่าตาราง "${tpl.name}" แล้ว`);
     } else {
-      updateState((prev) => ({
-        ...prev,
-        days: prev.days.map((d) => ({
+      updateProgramDays((days) =>
+        days.map((d) => ({
           ...d,
           exercises: d.exercises.map((ex) => ({
             ...ex,
@@ -1193,15 +1070,15 @@ export function WatWeightApp() {
               false
             ),
           })),
-        })),
-      }));
+        }))
+      );
       showToast("ล้างค่าที่กรอกค้างไว้เรียบร้อย");
     }
   };
 
-  const profileBadge = state.profile.displayName
-    ? state.profile.displayName
-    : null;
+  const accountLabel = authUser
+    ? state.profile.displayName || authUser.email?.split("@")[0] || "บัญชีของฉัน"
+    : "เข้าสู่ระบบ";
 
   return (
     <div className="min-h-screen bg-paper-bg text-ink-primary">
@@ -1213,16 +1090,9 @@ export function WatWeightApp() {
               <Dumbbell className="h-4 w-4 text-court" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="truncate text-base font-extrabold tracking-tight text-ink-primary">
-                  Wat-Weight
-                </h1>
-                {profileBadge && (
-                  <span className="truncate rounded bg-paper-subtle px-1.5 py-0.5 text-[10px] font-bold text-ink-secondary">
-                    {profileBadge}
-                  </span>
-                )}
-              </div>
+              <h1 className="truncate text-base font-extrabold tracking-tight text-ink-primary">
+                Wat-Weight
+              </h1>
               <p className="truncate text-[11px] font-semibold text-ink-secondary">
                 {state.programName}
               </p>
@@ -1248,28 +1118,26 @@ export function WatWeightApp() {
 
             <button
               type="button"
-              onClick={() => setUtilityOpen(true)}
+              onClick={() => setAccountOpen(true)}
               className={`tap-btn inline-flex items-center gap-1.5 rounded-xl border px-3 text-xs font-extrabold ${
-                syncStatus === "conflict"
-                  ? "border-amber-400 bg-amber-50 text-amber-900"
-                  : state.syncMeta.roomKey
-                    ? "border-emerald-700/35 bg-emerald-50 text-emerald-800"
-                    : "border-paper-lineStrong bg-paper-card text-ink-primary hover:border-court"
+                authUser
+                  ? "border-emerald-700/35 bg-emerald-50 text-emerald-800"
+                  : "border-court/40 bg-court-soft/60 text-court hover:border-court"
               }`}
-              aria-label="เลือกช่องซิงก์คลาวด์และตั้งค่า"
+              aria-label="บัญชีผู้ใช้และตั้งค่า"
             >
-              <Cloud
-                className={`h-4 w-4 shrink-0 ${
-                  syncStatus === "syncing" ? "animate-pulse" : ""
-                }`}
-                aria-hidden="true"
-              />
+              {authUser ? (
+                <UserCheck
+                  className={`h-4 w-4 shrink-0 ${
+                    cloudSyncing ? "animate-pulse" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              ) : (
+                <UserRound className="h-4 w-4 shrink-0" aria-hidden="true" />
+              )}
               <span className="max-w-[96px] truncate">
-                {syncStatus === "syncing"
-                  ? "กำลังซิงก์..."
-                  : syncStatus === "conflict"
-                    ? "ข้อมูลชนกัน"
-                    : state.syncMeta.roomKey || "ซิงก์ช่อง"}
+                {cloudSyncing ? "ซิงก์..." : accountLabel}
               </span>
             </button>
           </div>
@@ -1280,6 +1148,9 @@ export function WatWeightApp() {
       {activeTab === "programs" ? (
         <ProgramSetupView
           currentProgramId={state.programId}
+          savedPrograms={state.savedPrograms}
+          onSelectSavedProgram={handleSelectSavedProgram}
+          onDeleteSavedProgram={handleDeleteSavedProgram}
           onSelectTemplate={handleSelectTemplate}
           onCreateCustomProgram={handleCreateCustomProgram}
           onImportJsonText={handleImportJsonText}
@@ -1320,9 +1191,7 @@ export function WatWeightApp() {
                 <button
                   key={day.id}
                   type="button"
-                  onClick={() =>
-                    updateState((prev) => ({ ...prev, activeDayId: day.id }))
-                  }
+                  onClick={() => updateProgramDays((days) => days, day.id)}
                   className={`tap-btn inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-3.5 text-left ${
                     active
                       ? "border-court bg-court text-white font-extrabold shadow-xs"
@@ -1391,7 +1260,7 @@ export function WatWeightApp() {
                   <button
                     type="button"
                     onClick={() =>
-                      updateState((prev) => ({
+                      setState((prev) => ({
                         ...prev,
                         editRoutineMode: !prev.editRoutineMode,
                       }))
@@ -1663,7 +1532,7 @@ export function WatWeightApp() {
               })
             )}
 
-            {/* Natural-flow Add Exercise Button at bottom of list */}
+            {/* Natural-flow Add Exercise Button */}
             {activeDay && activeDay.exercises.length > 0 && (
               <button
                 type="button"
@@ -1805,14 +1674,28 @@ export function WatWeightApp() {
         onSave={handleSaveDay}
       />
 
-      <SyncAndUtilityModal
-        open={utilityOpen}
+      <AccountModal
+        open={accountOpen}
+        user={authUser}
         state={state}
-        onClose={() => setUtilityOpen(false)}
+        syncing={cloudSyncing}
+        onClose={() => setAccountOpen(false)}
+        onAuthSuccess={async () => {
+          const supabase = getSupabaseBrowserClient();
+          if (!supabase) return;
+          const { data } = await supabase.auth.getUser();
+          if (data.user) {
+            setAuthUser(data.user);
+            await syncFromAccount(data.user, false);
+          }
+        }}
+        onForceSyncNow={async () => {
+          if (authUser) await syncFromAccount(authUser, false);
+        }}
+        onSignedOut={() => {
+          setAuthUser(null);
+        }}
         onUpdateProfile={handleUpdateProfile}
-        onDisconnectChannel={handleDisconnectChannel}
-        onPullChannel={handlePullChannel}
-        onPushChannel={handlePushChannel}
         onImportJsonText={handleImportJsonText}
         onResetCurrentProgram={handleResetCurrentProgram}
         onToast={showToast}

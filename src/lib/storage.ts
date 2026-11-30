@@ -5,22 +5,15 @@ import type {
   ExerciseCategory,
   HistoryItem,
   QuickWeightEntry,
+  SavedProgram,
   WatWeightState,
   WorkoutDay,
   WorkoutSessionLog,
 } from "@/types/workout";
 
-export const STORAGE_KEY = "wat_weight_state_v1";
+export const STORAGE_KEY = "wat_weight_state_v2";
+const PREV_STORAGE_KEY = "wat_weight_state_v1";
 const LEGACY_STORAGE_KEY = "hoopslift_editorial_v3";
-
-export function generateRoomKey(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const block = () =>
-    Array.from({ length: 4 }, () =>
-      chars.charAt(Math.floor(Math.random() * chars.length))
-    ).join("");
-  return `WAT-${block()}-${block()}`;
-}
 
 export function inferCategory(
   rawCat: unknown,
@@ -134,6 +127,43 @@ export function sanitizeDays(
   });
 }
 
+export function sanitizeSavedPrograms(
+  rawList: unknown,
+  fallbackProgram: SavedProgram
+): SavedProgram[] {
+  if (!Array.isArray(rawList) || rawList.length === 0) {
+    return [fallbackProgram];
+  }
+  const list: SavedProgram[] = [];
+  rawList.forEach((raw, idx) => {
+    if (!raw || typeof raw !== "object") return;
+    const p = raw as Record<string, unknown>;
+    const days = sanitizeDays(p.days, fallbackProgram.days);
+    const id =
+      typeof p.id === "string" && p.id.trim() ? p.id.trim() : `prog-${idx}`;
+    const activeDayId =
+      typeof p.activeDayId === "string" &&
+      days.some((d) => d.id === p.activeDayId)
+        ? p.activeDayId
+        : days[0]?.id || "";
+    list.push({
+      id,
+      name:
+        typeof p.name === "string" && p.name.trim()
+          ? p.name.trim()
+          : `Program ${idx + 1}`,
+      subtitle: typeof p.subtitle === "string" ? p.subtitle : "",
+      activeDayId,
+      days,
+      updatedAt:
+        typeof p.updatedAt === "string"
+          ? p.updatedAt
+          : new Date().toISOString(),
+    });
+  });
+  return list.length > 0 ? list : [fallbackProgram];
+}
+
 export function sanitizeHistory(rawHistory: unknown): WorkoutSessionLog[] {
   if (!Array.isArray(rawHistory)) return [];
   return rawHistory.slice(-400).map((raw, idx) => {
@@ -221,8 +251,20 @@ export function sanitizeQuickWeights(raw: unknown): QuickWeightEntry[] {
 export function createDefaultState(): WatWeightState {
   const defaultProgram = PROGRAM_TEMPLATES[0];
   const days = cloneProgramDays(defaultProgram.days);
+  const activeDayId = days[0]?.id || "upper_a";
+  const nowIso = new Date().toISOString();
+
+  const initialSaved: SavedProgram = {
+    id: defaultProgram.id,
+    name: defaultProgram.name,
+    subtitle: defaultProgram.subtitle,
+    activeDayId,
+    days,
+    updatedAt: nowIso,
+  };
+
   return {
-    version: 1,
+    version: 2,
     profile: {
       displayName: "",
       heightCm: null,
@@ -233,18 +275,19 @@ export function createDefaultState(): WatWeightState {
     programName: defaultProgram.name,
     programSubtitle: defaultProgram.subtitle,
     showProgramSetup: false,
-    activeDayId: days[0]?.id || "upper_a",
+    activeDayId,
     editRoutineMode: false,
     categoryFilter: "ALL",
     weightDrawerOpen: false,
     quickWeights: [],
     days,
+    savedPrograms: [initialSaved],
     history: [],
     syncMeta: {
       roomKey: "",
       hasPin: false,
       lastSyncedAt: null,
-      lastModifiedAt: new Date().toISOString(),
+      lastModifiedAt: nowIso,
     },
   };
 }
@@ -254,7 +297,6 @@ export function sanitizeFullState(raw: unknown): WatWeightState {
   if (!raw || typeof raw !== "object") return def;
   const obj = raw as Record<string, unknown>;
 
-  // Support both new `days` format and legacy `workouts.gym` format
   const rawDays = Array.isArray(obj.days)
     ? obj.days
     : obj.workouts &&
@@ -292,15 +334,27 @@ export function sanitizeFullState(raw: unknown): WatWeightState {
         : obj.programName.trim()
       : def.programName;
 
-  const catFilter =
-    obj.categoryFilter === "GYM" ||
-    obj.categoryFilter === "HOME" ||
-    obj.categoryFilter === "CORE"
-      ? obj.categoryFilter
-      : "ALL";
+  const programSubtitle =
+    typeof obj.programSubtitle === "string" && obj.programSubtitle.trim()
+      ? obj.programSubtitle
+      : def.programSubtitle;
+
+  const fallbackSaved: SavedProgram = {
+    id: programId,
+    name: programName,
+    subtitle: programSubtitle,
+    activeDayId,
+    days,
+    updatedAt: new Date().toISOString(),
+  };
+
+  const savedPrograms = sanitizeSavedPrograms(obj.savedPrograms, fallbackSaved);
+  if (!savedPrograms.some((p) => p.id === programId)) {
+    savedPrograms.unshift(fallbackSaved);
+  }
 
   return {
-    version: 1,
+    version: 2,
     profile: {
       displayName:
         typeof rawProfile.displayName === "string"
@@ -322,20 +376,15 @@ export function sanitizeFullState(raw: unknown): WatWeightState {
     },
     programId,
     programName,
-    programSubtitle:
-      typeof obj.programSubtitle === "string" && obj.programSubtitle.trim()
-        ? obj.programSubtitle
-        : def.programSubtitle,
-    showProgramSetup:
-      obj.showProgramSetup !== undefined
-        ? Boolean(obj.showProgramSetup)
-        : false,
+    programSubtitle,
+    showProgramSetup: false,
     activeDayId,
     editRoutineMode: Boolean(obj.editRoutineMode),
-    categoryFilter: catFilter,
+    categoryFilter: "ALL",
     weightDrawerOpen: Boolean(obj.weightDrawerOpen),
     quickWeights: sanitizeQuickWeights(obj.quickWeights),
     days,
+    savedPrograms,
     history: sanitizeHistory(obj.history),
     syncMeta: {
       roomId: typeof rawSync.roomId === "string" ? rawSync.roomId : undefined,
@@ -358,11 +407,16 @@ export function sanitizeFullState(raw: unknown): WatWeightState {
 export function loadLocalState(): WatWeightState {
   if (typeof window === "undefined") return createDefaultState();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      return sanitizeFullState(JSON.parse(raw));
+    const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+    if (rawV2) return sanitizeFullState(JSON.parse(rawV2));
+
+    const rawV1 = window.localStorage.getItem(PREV_STORAGE_KEY);
+    if (rawV1) {
+      const migrated = sanitizeFullState(JSON.parse(rawV1));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
     }
-    // Auto-migrate from legacy index.html localStorage key if found
+
     const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (legacyRaw) {
       const migrated = sanitizeFullState(JSON.parse(legacyRaw));
@@ -370,7 +424,7 @@ export function loadLocalState(): WatWeightState {
       return migrated;
     }
   } catch {
-    // Fall back to default state on malformed storage
+    // Fall back cleanly
   }
   return createDefaultState();
 }
@@ -380,7 +434,7 @@ export function saveLocalState(state: WatWeightState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota errors cleanly
+    // Ignore storage quota errors
   }
 }
 
@@ -398,9 +452,8 @@ export function parseImportedJson(rawText: string): ParsedProgramImport {
     throw new Error("รูปแบบ JSON ไม่ถูกต้อง");
   }
 
-  // Case 1: Full Wat-Weight backup or legacy HoopsLift backup
   if (
-    parsed.version === 1 &&
+    (parsed.version === 1 || parsed.version === 2) &&
     Array.isArray(parsed.days) &&
     Array.isArray(parsed.history)
   ) {
@@ -420,7 +473,6 @@ export function parseImportedJson(rawText: string): ParsedProgramImport {
     };
   }
 
-  // Case 2: AI-generated or shared Program-only JSON ({ programName, days: [...] })
   if (Array.isArray(parsed.days) && parsed.days.length > 0) {
     const days = sanitizeDays(parsed.days, []);
     return {
